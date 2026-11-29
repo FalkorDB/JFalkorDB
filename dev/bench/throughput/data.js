@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795875261542,
+  "lastUpdate": 1795930185388,
   "repoUrl": "https://github.com/FalkorDB/JFalkorDB",
   "entries": {
     "Throughput": [
@@ -10147,6 +10147,65 @@ window.BENCHMARK_DATA = {
           {
             "name": "throughput @load=64",
             "value": 22590,
+            "unit": "ops/s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "barak.bar@gmail.com",
+            "name": "Barak Bar Orion",
+            "username": "barakb"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f2265b7ad7c2b000aea704bd2a6a9a748d605176",
+          "message": "ci: stop the duplicate tag-push CI run that cancels on every release (#555)\n\n* ci: run CI once per release tag, not twice\n\nPublishing a release fires both a tag push and a release event for the same ref. They\nshared a concurrency group, so one run cancelled the other and the release commit on\nmaster showed cancelled checks. The release event already runs CI on the tag, so drop\nthe tag-push trigger.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* ci: say the release commit still gets a master run and a release run\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-11-29T07:27:39+02:00",
+          "tree_id": "cd5e518fc04a05492a43f42982f0bc83f5792161",
+          "url": "https://github.com/FalkorDB/JFalkorDB/commit/f2265b7ad7c2b000aea704bd2a6a9a748d605176"
+        },
+        "date": 1795930185355,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "throughput @load=1",
+            "value": 9333,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=2",
+            "value": 15039.667,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=4",
+            "value": 22176,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=8",
+            "value": 26832,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=16",
+            "value": 25767.333,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=32",
+            "value": 25796,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=64",
+            "value": 25450.333,
             "unit": "ops/s"
           }
         ]
