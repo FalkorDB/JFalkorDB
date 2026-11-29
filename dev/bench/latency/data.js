@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795875259461,
+  "lastUpdate": 1795930183232,
   "repoUrl": "https://github.com/FalkorDB/JFalkorDB",
   "entries": {
     "Client latency": [
@@ -22187,6 +22187,135 @@ window.BENCHMARK_DATA = {
           {
             "name": "client_p99 @load=64",
             "value": 38053.879,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "barak.bar@gmail.com",
+            "name": "Barak Bar Orion",
+            "username": "barakb"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f2265b7ad7c2b000aea704bd2a6a9a748d605176",
+          "message": "ci: stop the duplicate tag-push CI run that cancels on every release (#555)\n\n* ci: run CI once per release tag, not twice\n\nPublishing a release fires both a tag push and a release event for the same ref. They\nshared a concurrency group, so one run cancelled the other and the release commit on\nmaster showed cancelled checks. The release event already runs CI on the tag, so drop\nthe tag-push trigger.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* ci: say the release commit still gets a master run and a release run\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-11-29T07:27:39+02:00",
+          "tree_id": "cd5e518fc04a05492a43f42982f0bc83f5792161",
+          "url": "https://github.com/FalkorDB/JFalkorDB/commit/f2265b7ad7c2b000aea704bd2a6a9a748d605176"
+        },
+        "date": 1795930182189,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "client_p50 @load=1",
+            "value": 75.684,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=1",
+            "value": 87.083,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=1",
+            "value": 96.426,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=2",
+            "value": 91.498,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=2",
+            "value": 114.613,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=2",
+            "value": 131.009,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=4",
+            "value": 129.656,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=4",
+            "value": 198.705,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=4",
+            "value": 241.199,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=8",
+            "value": 226.083,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=8",
+            "value": 382.874,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=8",
+            "value": 485.355,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=16",
+            "value": 261.47,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=16",
+            "value": 2379.369,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=16",
+            "value": 5530.371,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=32",
+            "value": 260.054,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=32",
+            "value": 6780.218,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=32",
+            "value": 15798.831,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=64",
+            "value": 265.443,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=64",
+            "value": 15342.14,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=64",
+            "value": 35681.033,
             "unit": "us"
           }
         ]
