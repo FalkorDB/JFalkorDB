@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795930183232,
+  "lastUpdate": 1795930689954,
   "repoUrl": "https://github.com/FalkorDB/JFalkorDB",
   "entries": {
     "Client latency": [
@@ -22316,6 +22316,135 @@ window.BENCHMARK_DATA = {
           {
             "name": "client_p99 @load=64",
             "value": 35681.033,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "307409954+falkordb-release-please[bot]@users.noreply.github.com",
+            "name": "falkordb-release-please[bot]",
+            "username": "falkordb-release-please[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "956c5b8c9cfb17b80ca36a99f701fd3fc4bd1224",
+          "message": "chore(master): release 0.18.1-SNAPSHOT (#554)\n\nCo-authored-by: falkordb-release-please[bot] <307409954+falkordb-release-please[bot]@users.noreply.github.com>",
+          "timestamp": "2026-11-29T07:35:45+02:00",
+          "tree_id": "e59e375e8bb155499b5b914cfa56e13787a460ee",
+          "url": "https://github.com/FalkorDB/JFalkorDB/commit/956c5b8c9cfb17b80ca36a99f701fd3fc4bd1224"
+        },
+        "date": 1795930688824,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "client_p50 @load=1",
+            "value": 165.258,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=1",
+            "value": 205.403,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=1",
+            "value": 226.626,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=2",
+            "value": 200.704,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=2",
+            "value": 243.298,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=2",
+            "value": 265.119,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=4",
+            "value": 296.396,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=4",
+            "value": 479.271,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=4",
+            "value": 623.679,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=8",
+            "value": 485.272,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=8",
+            "value": 799.176,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=8",
+            "value": 969.963,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=16",
+            "value": 587.461,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=16",
+            "value": 5379.019,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=16",
+            "value": 11785.024,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=32",
+            "value": 573.255,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=32",
+            "value": 14979.821,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=32",
+            "value": 31826.568,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=64",
+            "value": 585.93,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=64",
+            "value": 36244.536,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=64",
+            "value": 78194.369,
             "unit": "us"
           }
         ]
