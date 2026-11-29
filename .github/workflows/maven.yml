@@ -10,9 +10,11 @@ name: Java CI with Maven
 
 on:
   # No `push: tags`: release-please creates each `v*` tag by publishing its release, so the
-  # `release` trigger below already runs CI on it. A tag trigger too would start a second run on the
-  # same ref, and the concurrency group would cancel one of them, leaving a cancelled CI run on the
-  # release commit.
+  # `release` trigger below already runs CI on the tag. A tag trigger too would start a second run on
+  # the same ref, and the concurrency group would cancel one of them, leaving cancelled checks on the
+  # release commit. That commit still gets two runs that both complete: this `master` push (group
+  # `refs/heads/master`) and the release (group `refs/tags/v…`). The release run is kept on purpose,
+  # since it also covers a tag cut from a commit other than master's head.
   push:
     branches: [ "master" ]
   pull_request:
