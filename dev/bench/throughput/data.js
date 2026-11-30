@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795930692948,
+  "lastUpdate": 1796029738090,
   "repoUrl": "https://github.com/FalkorDB/JFalkorDB",
   "entries": {
     "Throughput": [
@@ -10265,6 +10265,65 @@ window.BENCHMARK_DATA = {
           {
             "name": "throughput @load=64",
             "value": 11435.667,
+            "unit": "ops/s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "barak.bar@gmail.com",
+            "name": "Barak Bar Orion",
+            "username": "barakb"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "4b2bedd44f05ace6578469b1126ace9abb420fa2",
+          "message": "test: stop pin-check deadlocking on its own pinned-thread trace (#560)\n\nThe pinned-thread trace was teed into Surefire's stdout stream. The JVM\nprints that trace on the pinned virtual thread itself, still holding its\nmonitor, and Surefire guards its stream with a ReentrantLock, so a pinned\nthread could park on that lock and keep its carrier. With every carrier\nheld that way the lock's owner never ran again, and the scheduled run\nhung until the 120 s workload timeout (run 46358181706).\n\nCapture the trace only into memory during the workload and echo it to\nthe build output afterwards, off the virtual threads.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-11-30T11:07:03+02:00",
+          "tree_id": "4381a79ce822260c3e55659391fe24332ff311ed",
+          "url": "https://github.com/FalkorDB/JFalkorDB/commit/4b2bedd44f05ace6578469b1126ace9abb420fa2"
+        },
+        "date": 1796029738056,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "throughput @load=1",
+            "value": 8947.333,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=2",
+            "value": 14284.333,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=4",
+            "value": 21262,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=8",
+            "value": 26268.667,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=16",
+            "value": 23600,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=32",
+            "value": 24539.333,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=64",
+            "value": 24186.667,
             "unit": "ops/s"
           }
         ]
