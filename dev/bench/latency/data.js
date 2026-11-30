@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796029735709,
+  "lastUpdate": 1796030625965,
   "repoUrl": "https://github.com/FalkorDB/JFalkorDB",
   "entries": {
     "Client latency": [
@@ -22574,6 +22574,135 @@ window.BENCHMARK_DATA = {
           {
             "name": "client_p99 @load=64",
             "value": 33224.96,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "cd16985d18563bd0e21f2e9ef05983e2d8e495ad",
+          "message": "build(deps): bump amannn/action-semantic-pull-request (#558)\n\nBumps [amannn/action-semantic-pull-request](https://github.com/amannn/action-semantic-pull-request) from 6.1.2 to 6.1.4.\n- [Release notes](https://github.com/amannn/action-semantic-pull-request/releases)\n- [Changelog](https://github.com/amannn/action-semantic-pull-request/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/amannn/action-semantic-pull-request/compare/2252a14e810aa9b85c2d560bd7070c802206ecf6...66e72920af32222769c386d81f89656ebcb6d6d5)\n\n---\nupdated-dependencies:\n- dependency-name: amannn/action-semantic-pull-request\n  dependency-version: 6.1.4\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>\nCo-authored-by: Barak Bar Orion <barak.bar@gmail.com>",
+          "timestamp": "2026-11-30T11:21:11+02:00",
+          "tree_id": "7af0701f79725855e3d4eff6883df9ef5e0890c2",
+          "url": "https://github.com/FalkorDB/JFalkorDB/commit/cd16985d18563bd0e21f2e9ef05983e2d8e495ad"
+        },
+        "date": 1796030624854,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "client_p50 @load=1",
+            "value": 76.735,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=1",
+            "value": 89.024,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=1",
+            "value": 97.854,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=2",
+            "value": 93.222,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=2",
+            "value": 120.923,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=2",
+            "value": 180.613,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=4",
+            "value": 137.479,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=4",
+            "value": 228.756,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=4",
+            "value": 294.605,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=8",
+            "value": 235.525,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=8",
+            "value": 405.644,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=8",
+            "value": 512.724,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=16",
+            "value": 283.447,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=16",
+            "value": 2259.796,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=16",
+            "value": 5172.754,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=32",
+            "value": 293.462,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=32",
+            "value": 5760.939,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=32",
+            "value": 14251.398,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=64",
+            "value": 283.117,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=64",
+            "value": 13840.938,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=64",
+            "value": 31592.021,
             "unit": "us"
           }
         ]
