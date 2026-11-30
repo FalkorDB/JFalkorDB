@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795930689954,
+  "lastUpdate": 1796029735709,
   "repoUrl": "https://github.com/FalkorDB/JFalkorDB",
   "entries": {
     "Client latency": [
@@ -22445,6 +22445,135 @@ window.BENCHMARK_DATA = {
           {
             "name": "client_p99 @load=64",
             "value": 78194.369,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "barak.bar@gmail.com",
+            "name": "Barak Bar Orion",
+            "username": "barakb"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "4b2bedd44f05ace6578469b1126ace9abb420fa2",
+          "message": "test: stop pin-check deadlocking on its own pinned-thread trace (#560)\n\nThe pinned-thread trace was teed into Surefire's stdout stream. The JVM\nprints that trace on the pinned virtual thread itself, still holding its\nmonitor, and Surefire guards its stream with a ReentrantLock, so a pinned\nthread could park on that lock and keep its carrier. With every carrier\nheld that way the lock's owner never ran again, and the scheduled run\nhung until the 120 s workload timeout (run 46358181706).\n\nCapture the trace only into memory during the workload and echo it to\nthe build output afterwards, off the virtual threads.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-11-30T11:07:03+02:00",
+          "tree_id": "4381a79ce822260c3e55659391fe24332ff311ed",
+          "url": "https://github.com/FalkorDB/JFalkorDB/commit/4b2bedd44f05ace6578469b1126ace9abb420fa2"
+        },
+        "date": 1796029734554,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "client_p50 @load=1",
+            "value": 76.897,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=1",
+            "value": 88.794,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=1",
+            "value": 105.499,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=2",
+            "value": 96.076,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=2",
+            "value": 123.237,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=2",
+            "value": 187.538,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=4",
+            "value": 135.335,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=4",
+            "value": 211.94,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=4",
+            "value": 263.2,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=8",
+            "value": 231.8,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=8",
+            "value": 396.761,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=8",
+            "value": 503.032,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=16",
+            "value": 284.92,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=16",
+            "value": 2367.794,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=16",
+            "value": 6179.367,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=32",
+            "value": 289.769,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=32",
+            "value": 5880.048,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=32",
+            "value": 14513.463,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=64",
+            "value": 290.469,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=64",
+            "value": 14211.35,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=64",
+            "value": 33224.96,
             "unit": "us"
           }
         ]
