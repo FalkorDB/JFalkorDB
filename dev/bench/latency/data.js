@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796537313945,
+  "lastUpdate": 1796539112354,
   "repoUrl": "https://github.com/FalkorDB/JFalkorDB",
   "entries": {
     "Client latency": [
@@ -23219,6 +23219,135 @@ window.BENCHMARK_DATA = {
           {
             "name": "client_p99 @load=64",
             "value": 74546.262,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "63438fb20ba18312b5ef38d9dfd005592b122fd6",
+          "message": "fix(deps)!: bump redis.clients:jedis from 8.0.2 to 8.1.0 (#557)\n\n* fix(deps): bump redis.clients:jedis from 8.0.2 to 8.1.0\n\nBumps [redis.clients:jedis](https://github.com/redis/jedis) from 8.0.2 to 8.1.0.\n- [Release notes](https://github.com/redis/jedis/releases)\n- [Changelog](https://github.com/redis/jedis/blob/master/docs/release-process.md)\n- [Commits](https://github.com/redis/jedis/compare/v8.0.2...v8.1.0)\n\n---\nupdated-dependencies:\n- dependency-name: redis.clients:jedis\n  dependency-version: 8.1.0\n  dependency-type: direct:production\n  update-type: version-update:semver-minor\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\n\n* fix: bound Jedis connection initialization timeout\n\nCo-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>\n\n* chore: update Jedis public API snapshot\n\nCo-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>\n\n---------\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>\nCo-authored-by: Barak Bar Orion <barak.bar@gmail.com>\nCo-authored-by: barakb <1074551+barakb@users.noreply.github.com>\nCo-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>",
+          "timestamp": "2026-12-06T08:36:36+02:00",
+          "tree_id": "9e4030a77eb07b8ade5d9bb1e2592499a30fe3f3",
+          "url": "https://github.com/FalkorDB/JFalkorDB/commit/63438fb20ba18312b5ef38d9dfd005592b122fd6"
+        },
+        "date": 1796539111586,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "client_p50 @load=1",
+            "value": 182.288,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=1",
+            "value": 232.157,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=1",
+            "value": 858.512,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=2",
+            "value": 217.554,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=2",
+            "value": 280.13,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=2",
+            "value": 344.561,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=4",
+            "value": 297.792,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=4",
+            "value": 456.676,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=4",
+            "value": 564.457,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=8",
+            "value": 498.015,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=8",
+            "value": 815.873,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=8",
+            "value": 985.128,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=16",
+            "value": 577.962,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=16",
+            "value": 5292.45,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=16",
+            "value": 11128.376,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=32",
+            "value": 582.391,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=32",
+            "value": 14992.633,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=32",
+            "value": 30677.535,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=64",
+            "value": 582.709,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=64",
+            "value": 34470.28,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=64",
+            "value": 74940.922,
             "unit": "us"
           }
         ]
