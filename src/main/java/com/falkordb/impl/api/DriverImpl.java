@@ -25,6 +25,7 @@ import redis.clients.jedis.Jedis;
 import redis.clients.jedis.JedisPool;
 import redis.clients.jedis.JedisSentinelPool;
 import redis.clients.jedis.Protocol;
+import redis.clients.jedis.RedisProtocol;
 import redis.clients.jedis.SslOptions;
 import redis.clients.jedis.exceptions.InvalidURIException;
 import redis.clients.jedis.exceptions.JedisAskDataException;
@@ -117,6 +118,8 @@ public class DriverImpl implements Driver {
 
     /** Set by {@link #close()}, so a closed driver never silently rebuilds its pool. */
     private final AtomicBoolean closed = new AtomicBoolean();
+    // Whether the graphs of this driver send SCHEMA_HASH with their queries; see FalkorDB.Builder.schemaHash.
+    private final boolean schemaHash;
 
     /**
      * Creates a client running on the specific host/port
@@ -331,13 +334,24 @@ public class DriverImpl implements Driver {
     }
 
     /**
-     * The config used for connections to cluster nodes: the data connections' credentials, TLS and
-     * timeouts, without the database index. A cluster has a single database and Jedis issues {@code
+     * The config used for connections to cluster nodes: the data connections' credentials, TLS, timeouts
+     * and protocol, without the database index. A cluster has a single database and Jedis issues {@code
      * SELECT} for any non-zero index on every connection it opens, which the cluster would reject.
+     *
+     * <p>The protocol is kept, unlike in the probe configs: a {@code ?protocol=3} URI asks for RESP3 on the
+     * connections that carry the graph commands, whatever the deployment. The probes and the topology
+     * refresh ({@link #clusterProbeConfig}) keep speaking RESP2, the replies their parsers read.
      */
     static DefaultJedisClientConfig clusterNodeConfig(DefaultJedisClientConfig dataConfig) {
-        return derivedConfig(
+        DefaultJedisClientConfig derived = derivedConfig(
                 dataConfig, dataConfig.getUser(), dataConfig.getPassword(), dataConfig.getSocketTimeoutMillis());
+        RedisProtocol protocol = dataConfig.getRedisProtocol();
+        return protocol == null
+                ? derived
+                : DefaultJedisClientConfig.builder()
+                        .from(derived)
+                        .protocol(protocol)
+                        .build();
     }
 
     /**
@@ -579,6 +593,57 @@ public class DriverImpl implements Driver {
 
     /**
      * Creates a driver from already-resolved connection settings, including the database, custom TLS and the
+     * full pool options, whose graphs send the schema hash. The {@linkplain #create(String, int, String, String,
+     * int, boolean, TlsOptions, int, int, PoolOptions, SentinelOptions, ClusterOptions, boolean) overload with
+     * the schema-hash switch} documents the parameters.
+     *
+     * @param host                     server host
+     * @param port                     server port
+     * @param user                     username, or {@code null} for none
+     * @param password                 password, or {@code null} for none
+     * @param database                 database index; must be {@code 0} for a Redis Cluster
+     * @param ssl                      whether to connect over TLS
+     * @param tls                      custom TLS settings, or {@code null} for the defaults; requires
+     *                                 {@code ssl}
+     * @param connectionTimeoutMillis  connection (connect) timeout in milliseconds
+     * @param socketTimeoutMillis      socket (read) timeout in milliseconds ({@code 0} = no deadline)
+     * @param pool                     pool sizing and connection checks
+     * @param sentinel                 how to treat the endpoint with respect to Sentinel
+     * @param cluster                  how to treat the endpoint with respect to Redis Cluster
+     * @return a new driver backed by the assembled connection source
+     * @throws IllegalArgumentException as the overload with the schema-hash switch does
+     */
+    public static Driver create(
+            String host,
+            int port,
+            @Nullable String user,
+            @Nullable String password,
+            int database,
+            boolean ssl,
+            @Nullable TlsOptions tls,
+            int connectionTimeoutMillis,
+            int socketTimeoutMillis,
+            PoolOptions pool,
+            SentinelOptions sentinel,
+            ClusterOptions cluster) {
+        return create(
+                host,
+                port,
+                user,
+                password,
+                database,
+                ssl,
+                tls,
+                connectionTimeoutMillis,
+                socketTimeoutMillis,
+                pool,
+                sentinel,
+                cluster,
+                true);
+    }
+
+    /**
+     * Creates a driver from already-resolved connection settings, including the database, custom TLS and the
      * full pool options. This is the overload {@code FalkorDB.builder()} actually calls; the shorter ones
      * delegate here with the defaults for whatever they leave out.
      *
@@ -597,6 +662,8 @@ public class DriverImpl implements Driver {
      *                                 separately
      * @param sentinel                 how to treat the endpoint with respect to Sentinel
      * @param cluster                  how to treat the endpoint with respect to Redis Cluster
+     * @param schemaHash               whether the driver's graphs send {@code SCHEMA_HASH} with their queries
+     *                                 (see {@code FalkorDB.Builder.schemaHash(boolean)})
      * @return a new driver backed by the assembled connection source
      * @throws IllegalArgumentException if {@code host} is null/blank, {@code port} is outside
      *                                  {@code [1, 65535]}, {@code database} is negative, or non-zero with
@@ -616,7 +683,8 @@ public class DriverImpl implements Driver {
             int socketTimeoutMillis,
             PoolOptions pool,
             SentinelOptions sentinel,
-            ClusterOptions cluster) {
+            ClusterOptions cluster,
+            boolean schemaHash) {
         if (host == null || host.trim().isEmpty()) {
             throw new IllegalArgumentException("host must not be null or blank");
         }
@@ -661,7 +729,7 @@ public class DriverImpl implements Driver {
                         user, password, ssl, tls, connectionTimeoutMillis, socketTimeoutMillis)
                 .database(database)
                 .build();
-        return new DriverImpl(() -> resolveConnections(seed, poolConfig, dataConfig, sentinel, cluster));
+        return new DriverImpl(() -> resolveConnections(seed, poolConfig, dataConfig, sentinel, cluster), schemaHash);
     }
 
     /**
@@ -788,6 +856,7 @@ public class DriverImpl implements Driver {
         Connections connections = new Connections.Single(pool);
         this.poolFactory = () -> connections;
         this.resolvedPool.set(connections);
+        this.schemaHash = true;
     }
 
     /**
@@ -799,6 +868,7 @@ public class DriverImpl implements Driver {
     DriverImpl(Connections connections) {
         this.poolFactory = () -> connections;
         this.resolvedPool.set(connections);
+        this.schemaHash = true;
     }
 
     /**
@@ -808,7 +878,12 @@ public class DriverImpl implements Driver {
      * @param poolFactory builds the pool the first time a connection is borrowed
      */
     private DriverImpl(Supplier<Connections> poolFactory) {
+        this(poolFactory, true);
+    }
+
+    private DriverImpl(Supplier<Connections> poolFactory, boolean schemaHash) {
         this.poolFactory = poolFactory;
+        this.schemaHash = schemaHash;
     }
 
     /**
@@ -867,6 +942,11 @@ public class DriverImpl implements Driver {
     @Override
     public GraphImpl graph(String graphId) {
         return new GraphImpl(this, graphId);
+    }
+
+    /** Returns whether this driver's graphs send {@code SCHEMA_HASH} with their queries. */
+    boolean schemaHash() {
+        return schemaHash;
     }
 
     /**
@@ -1151,13 +1231,42 @@ public class DriverImpl implements Driver {
         }));
     }
 
-    /** Reads a {@code GRAPH.UDF LIST} reply; one that isn't a list reads as no libraries. */
-    @SuppressWarnings("unchecked")
-    private static List<Object> asList(Object response) {
+    /**
+     * Reads a {@code GRAPH.UDF LIST} reply; one that isn't a list reads as no libraries.
+     *
+     * <p>FalkorDB 4.x sends each library over RESP3 as a map, which Jedis reads as a list of key-value pairs, where
+     * RESP2 and FalkorDB 6.x send a flat {@code [key, value, ...]} list. Maps are turned into that flat list, at
+     * any depth, so the reply has the same shape whatever the server and protocol.
+     */
+    static List<Object> asList(@Nullable Object response) {
         if (response instanceof List<?>) {
-            return (List<Object>) response;
+            List<Object> libraries = new ArrayList<>();
+            for (Object library : (List<?>) response) {
+                libraries.add(flattenMaps(library));
+            }
+            return libraries;
         }
         return new ArrayList<>();
+    }
+
+    /** Turns every RESP3 map in {@code reply} into the flat {@code [key, value, ...]} list RESP2 sends. */
+    private static @Nullable Object flattenMaps(@Nullable Object reply) {
+        if (!(reply instanceof List<?>)) {
+            return reply;
+        }
+        List<?> items = (List<?>) reply;
+        boolean map = !items.isEmpty() && items.stream().allMatch(item -> item instanceof Map.Entry);
+        List<Object> flat = new ArrayList<>(map ? items.size() * 2 : items.size());
+        for (Object item : items) {
+            if (map) {
+                Map.Entry<?, ?> entry = (Map.Entry<?, ?>) item;
+                flat.add(flattenMaps(entry.getKey()));
+                flat.add(flattenMaps(entry.getValue()));
+            } else {
+                flat.add(flattenMaps(item));
+            }
+        }
+        return flat;
     }
 
     /**
@@ -1327,13 +1436,20 @@ public class DriverImpl implements Driver {
      * Reads a name or value from a GRAPH.CONFIG GET response. Only the types a reply can hold are
      * accepted, so anything else, such as an error Jedis nested in the list, is never mistaken for a
      * value.
+     *
+     * <p>FalkorDB 4.x sends its on/off parameters ({@code ASYNC_DELETE}, {@code CMD_INFO},
+     * {@code DELAY_INDEXING}) as {@code :1} / {@code :0} over RESP2 but as booleans over RESP3; both read
+     * as {@code "1"} / {@code "0"}, so a value doesn't depend on the protocol.
      */
-    private static String configText(@Nullable Object item) {
+    static String configText(@Nullable Object item) {
         if (item instanceof byte[]) {
             return SafeEncoder.encode((byte[]) item);
         }
         if (item instanceof Long || item instanceof String) {
             return item.toString();
+        }
+        if (item instanceof Boolean) {
+            return (Boolean) item ? "1" : "0";
         }
         throw unexpectedConfigGetResponse();
     }

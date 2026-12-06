@@ -138,6 +138,23 @@ class JedisPoolsTest {
     }
 
     @Test
+    void anOpenedConnectionKeepsAnExplicitReadDeadline() throws Exception {
+        try (FakeRedisServer server = new FakeRedisServer(JedisPoolsTest::answer)) {
+            JedisPools.CheckedFactory factory =
+                    new JedisPools.CheckedFactory(new HostAndPort("127.0.0.1", server.port()), config(500));
+            Jedis jedis = factory.makeObject().getObject();
+            try {
+                assertEquals(500, jedis.getConnection().getSoTimeout());
+                jedis.disconnect();
+                assertEquals("PONG", jedis.ping());
+                assertEquals(500, jedis.getConnection().getSoTimeout());
+            } finally {
+                jedis.close();
+            }
+        }
+    }
+
+    @Test
     void theCheckWaitsForTheSocketTimeoutWhenThereIsOne() {
         assertEquals(500, JedisPools.validationTimeoutMillis(config(500)));
         assertEquals(JedisPools.DEFAULT_VALIDATION_TIMEOUT_MILLIS, JedisPools.validationTimeoutMillis(config(0)));

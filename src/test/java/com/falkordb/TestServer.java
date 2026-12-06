@@ -32,6 +32,9 @@ public final class TestServer {
     // One driver/pool shared by all graph() callers, closed once at JVM shutdown (see graph()).
     private static Driver sharedDriver;
 
+    // The graph module's version, read once (see moduleVersion()).
+    private static int moduleVersion;
+
     static {
         String envHost = System.getenv("FALKORDB_HOST");
         String envPort = System.getenv("FALKORDB_PORT");
@@ -55,6 +58,16 @@ public final class TestServer {
             host = container.getHost();
             port = container.getMappedPort(6379);
         }
+        // Once per run, so a CI log shows which server and protocol a failure came from.
+        System.out.println("[TestServer] FalkorDB at " + host + ":" + port + " ("
+                + (external ? "external" : "image " + imageName()) + "): graph module "
+                + ServerVersion.moduleVersion(host, port) + ", protocol " + TestProtocol.protocol());
+    }
+
+    private static String imageName() {
+        return FalkorDbImage.resolve(FalkorDbImage.pickOverride(
+                        System.getProperty("FALKORDB_IMAGE"), () -> System.getenv("FALKORDB_IMAGE")))
+                .asCanonicalNameString();
     }
 
     private TestServer() {}
@@ -82,9 +95,29 @@ public final class TestServer {
         return external;
     }
 
-    /** A new driver connected to the shared test server; the caller is responsible for closing it. */
+    /**
+     * The version of the graph module the test server runs, as {@code MODULE LIST} reports it: {@code 42204} for
+     * v4.22.4, {@code 60201} for 6.2.1. A test whose result depends on the server version asserts each version's
+     * result with it, rather than skipping a version.
+     */
+    public static synchronized int moduleVersion() {
+        if (moduleVersion == 0) {
+            moduleVersion = ServerVersion.moduleVersion(host, port);
+        }
+        return moduleVersion;
+    }
+
+    /** Whether the server sends the schema with a reply to a query that carries {@code SCHEMA_HASH} (6.2.0+). */
+    public static boolean sendsSchemaHash() {
+        return moduleVersion() >= ServerVersion.SCHEMA_HASH;
+    }
+
+    /**
+     * A new driver connected to the shared test server, speaking the suite's protocol (see {@link TestProtocol}); the
+     * caller is responsible for closing it.
+     */
     public static Driver driver() {
-        return FalkorDB.driver(host, port);
+        return TestProtocol.driver(host, port);
     }
 
     /**
@@ -99,7 +132,7 @@ public final class TestServer {
 
     private static synchronized Driver sharedDriver() {
         if (sharedDriver == null) {
-            sharedDriver = FalkorDB.driver(host, port);
+            sharedDriver = TestProtocol.driver(host, port);
             Runtime.getRuntime().addShutdownHook(new Thread(() -> {
                 try {
                     sharedDriver.close();

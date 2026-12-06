@@ -7,8 +7,6 @@ import com.falkordb.FalkorDB;
 import com.falkordb.GraphContext;
 import com.falkordb.GraphContextGenerator;
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -132,9 +130,16 @@ class VirtualThreadPinningTest {
                 // virtual thread: a stack first printed during warm-up is not printed again. It must be a
                 // plain PrintStream: the JDK prints the trace only when System.out's lock is its internal
                 // lock, which Surefire's own PrintStream subclass doesn't use.
+                //
+                // It must also write only to memory, never on to Surefire's stream: the JVM prints on the
+                // pinned virtual thread itself, still holding its monitor, and Surefire guards its stream
+                // with a ReentrantLock. A pinned thread parked on that lock keeps its carrier, so once every
+                // carrier is pinned like that (or behind a lock such a thread holds) the lock's owner never
+                // runs again and the workload deadlocks until its timeout. ByteArrayOutputStream's monitor
+                // never parks its holder, so we echo the trace to the build output only after the run.
                 ByteArrayOutputStream trace = new ByteArrayOutputStream();
                 PrintStream stdout = System.out;
-                System.setOut(new PrintStream(new TeeOutputStream(stdout, trace), true, StandardCharsets.UTF_8));
+                System.setOut(new PrintStream(trace, true, StandardCharsets.UTF_8));
                 try {
                     // Create N connections on PLATFORM threads (cold create off the vthread path), then warm
                     // the code path so class-init pins aren't counted.
@@ -144,6 +149,8 @@ class VirtualThreadPinningTest {
                 } finally {
                     System.out.flush();
                     System.setOut(stdout);
+                    stdout.print(trace.toString(StandardCharsets.UTF_8)); // show the trace, now off the vthreads
+                    stdout.flush();
                 }
                 List<PinnedStackTraces.Stack> traced = PinnedStackTraces.parse(trace.toString(StandardCharsets.UTF_8));
 
@@ -422,38 +429,6 @@ class VirtualThreadPinningTest {
                     }
                 }
             }
-        }
-    }
-
-    /**
-     * Writes to two streams, so the pinned-thread trace is captured and still shown in the build output.
-     * Unsynchronized: the {@link PrintStream} wrapping it already serializes writes.
-     */
-    private static final class TeeOutputStream extends OutputStream {
-        private final OutputStream first;
-        private final OutputStream second;
-
-        TeeOutputStream(OutputStream first, OutputStream second) {
-            this.first = first;
-            this.second = second;
-        }
-
-        @Override
-        public void write(int b) throws IOException {
-            first.write(b);
-            second.write(b);
-        }
-
-        @Override
-        public void write(byte[] b, int off, int len) throws IOException {
-            first.write(b, off, len);
-            second.write(b, off, len);
-        }
-
-        @Override
-        public void flush() throws IOException {
-            first.flush();
-            second.flush();
         }
     }
 }

@@ -8,6 +8,8 @@ import com.falkordb.Statistics;
 import com.falkordb.exceptions.GraphException;
 import com.falkordb.graph_entities.*;
 import com.falkordb.impl.graph_cache.GraphCache;
+import com.falkordb.impl.graph_cache.SchemaNames;
+import com.falkordb.impl.graph_cache.SchemaReply;
 import java.time.*;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -28,50 +30,90 @@ public final class ResultSetImpl implements ResultSet {
     private final GraphCache cache;
 
     /**
-     * Creates a result set from a raw query response.
+     * Creates a result set from a raw query response, for a query sent without {@code SCHEMA_HASH}. A reply that
+     * nonetheless ends with a schema element is decoded with the names it carries, and one that carries the hash
+     * only is reported, since no names were sent that it could confirm.
      *
      * @param rawResponse the raw representation of response is at most 3 lists of
      *                    objects. The last list is the statistics list.
      * @param graph       the graph connection
      * @param cache       the graph local cache
      */
-    @SuppressWarnings("unchecked")
     public ResultSetImpl(List<Object> rawResponse, Graph graph, GraphCache cache) {
+        this(rawResponse, graph, cache, null);
+    }
+
+    /**
+     * Creates a result set from a raw query response.
+     *
+     * <p>A reply from FalkorDB 6.2 or later to a query sent with {@code SCHEMA_HASH} ends with a schema element. It
+     * is taken off before the rest is read, and the reply is decoded with the names it carries, or with
+     * {@code sent} when it confirms their hash (see {@link GraphCache#decodeWith}), never with a lookup. A reply
+     * without one is decoded with {@code cache}, which looks up the ids it doesn't hold.
+     *
+     * @param rawResponse the raw representation of response is at most 3 lists of
+     *                    objects, then the schema element, if any. The last list is the statistics list.
+     * @param graph       the graph connection
+     * @param cache       the graph local cache
+     * @param sent        the names whose hash the query sent as {@code SCHEMA_HASH}, or null when it sent none
+     */
+    @SuppressWarnings("unchecked")
+    public ResultSetImpl(List<Object> rawResponse, Graph graph, GraphCache cache, @Nullable SchemaNames sent) {
         this.graph = graph;
-        this.cache = cache;
 
         // If a run-time error occurred, the last member of the rawResponse will be a
         // JedisDataException. An empty reply has no such member, and must fall through to the
         // empty-result-set branch below rather than index past the start of the list.
+        throwIfError(rawResponse);
+        SchemaReply schema = rawResponse.isEmpty() ? null : SchemaReply.parse(rawResponse.get(rawResponse.size() - 1));
+        if (schema != null) {
+            // a view, not an edit: a reply can be decoded more than once (see GraphContextImpl.decodeQueued)
+            rawResponse = rawResponse.subList(0, rawResponse.size() - 1);
+            throwIfError(rawResponse);
+            this.cache = cache.decodeWith(schema, sent);
+        } else {
+            this.cache = cache;
+        }
+
+        // A reply element of a type the decoding doesn't expect, such as one a protocol sends differently, is reported
+        // as the GraphException the API documents rather than as the ClassCastException it would otherwise be.
+        try {
+            // Check if this is a profile response (all elements are byte arrays)
+            boolean isProfileResponse =
+                    !rawResponse.isEmpty() && rawResponse.stream().allMatch(item -> item instanceof byte[]);
+
+            if (isProfileResponse) {
+                // Handle profile response: each byte array is a line of execution plan
+                header = parseProfileHeader();
+                results = parseProfileResult(rawResponse);
+                statistics = parseStatistics(new ArrayList<>());
+            } else if (rawResponse.size() != 3) {
+
+                header = parseHeader(new ArrayList<>());
+                results = new ArrayList<>();
+                statistics = rawResponse.isEmpty()
+                        ? parseStatistics(new ArrayList<>())
+                        : parseStatistics(rawResponse.get(rawResponse.size() - 1));
+
+            } else {
+
+                header = parseHeader((List<List<Object>>) rawResponse.get(0));
+                results = parseResult((List<List<Object>>) rawResponse.get(1));
+                statistics = parseStatistics(rawResponse.get(2));
+            }
+        } catch (ClassCastException e) {
+            throw new GraphException(
+                    "Cannot decode the reply: it holds a value of an unexpected type (" + e.getMessage() + ")", e);
+        }
+    }
+
+    /** Throws the run-time error a reply ends with, if it ends with one. */
+    private static void throwIfError(List<Object> rawResponse) {
         if (!rawResponse.isEmpty()) {
             Object last = rawResponse.get(rawResponse.size() - 1);
             if (last instanceof JedisDataException) {
                 throw new GraphException((Throwable) last);
             }
-        }
-
-        // Check if this is a profile response (all elements are byte arrays)
-        boolean isProfileResponse =
-                !rawResponse.isEmpty() && rawResponse.stream().allMatch(item -> item instanceof byte[]);
-
-        if (isProfileResponse) {
-            // Handle profile response: each byte array is a line of execution plan
-            header = parseProfileHeader();
-            results = parseProfileResult(rawResponse);
-            statistics = parseStatistics(new ArrayList<>());
-        } else if (rawResponse.size() != 3) {
-
-            header = parseHeader(new ArrayList<>());
-            results = new ArrayList<>();
-            statistics = rawResponse.isEmpty()
-                    ? parseStatistics(new ArrayList<>())
-                    : parseStatistics(rawResponse.get(rawResponse.size() - 1));
-
-        } else {
-
-            header = parseHeader((List<List<Object>>) rawResponse.get(0));
-            results = parseResult((List<List<Object>>) rawResponse.get(1));
-            statistics = parseStatistics(rawResponse.get(2));
         }
     }
 
@@ -305,10 +347,14 @@ public final class ResultSetImpl implements ResultSet {
         switch (type) {
             case VALUE_NULL:
                 return null;
+            // FalkorDB sends compact booleans and doubles as text over both protocols today; a native RESP3
+            // value, as the protocol allows, reads the same.
             case VALUE_BOOLEAN:
-                return Boolean.parseBoolean(SafeEncoder.encode((byte[]) obj));
+                return obj instanceof Boolean ? obj : Boolean.parseBoolean(SafeEncoder.encode((byte[]) obj));
             case VALUE_DOUBLE:
-                return parseDouble(SafeEncoder.encode((byte[]) obj));
+                return obj instanceof Number
+                        ? (Object) ((Number) obj).doubleValue()
+                        : parseDouble(SafeEncoder.encode((byte[]) obj));
             case VALUE_INTEGER:
                 return (Long) obj;
             case VALUE_STRING:
@@ -402,18 +448,29 @@ public final class ResultSetImpl implements ResultSet {
     }
 
     private List<Float> deserializeVector(Object rawScalarData) {
-        List<byte[]> array = (List<byte[]>) rawScalarData;
-        return array.stream()
-                .map(val -> {
-                    try {
-                        return parseFloat(SafeEncoder.encode(val));
-                    } catch (NumberFormatException e) {
-                        // parseFloat already maps FalkorDB's C spellings of the non-finite values, so
-                        // anything still failing here is genuinely malformed.
-                        throw new GraphException("Invalid float value in vector data", e);
-                    }
-                })
-                .collect(Collectors.toList());
+        List<?> array = (List<?>) rawScalarData;
+        return array.stream().map(ResultSetImpl::vectorElement).collect(Collectors.toList());
+    }
+
+    /**
+     * One {@code vecf32} element. RESP2 sends it as text; RESP3 as a native double, which Jedis reads as a
+     * {@link Double}, its non-finite values included.
+     */
+    private static float vectorElement(@Nullable Object raw) {
+        if (raw instanceof Number) {
+            return ((Number) raw).floatValue();
+        }
+        if (raw instanceof byte[]) {
+            try {
+                return parseFloat(SafeEncoder.encode((byte[]) raw));
+            } catch (NumberFormatException e) {
+                // parseFloat already maps FalkorDB's C spellings of the non-finite values, so
+                // anything still failing here is genuinely malformed.
+                throw new GraphException("Invalid float value in vector data", e);
+            }
+        }
+        throw new GraphException("Invalid float value in vector data: "
+                + (raw == null ? "nil" : raw.getClass().getSimpleName()));
     }
 
     @SuppressWarnings("unchecked")
