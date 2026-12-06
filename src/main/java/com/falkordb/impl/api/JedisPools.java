@@ -136,7 +136,12 @@ final class JedisPools {
         private final int socketTimeoutMillis;
 
         CheckedFactory(HostAndPort node, JedisClientConfig config) {
-            super(new BoundedSockets(node, config), config);
+            super(
+                    new BoundedSockets(node, config),
+                    DefaultJedisClientConfig.builder()
+                            .from(config)
+                            .socketTimeoutMillis(validationTimeoutMillis(config))
+                            .build());
             this.validationTimeoutMillis = validationTimeoutMillis(config);
             this.socketTimeoutMillis = config.getSocketTimeoutMillis();
         }
