@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796539112354,
+  "lastUpdate": 1796620845173,
   "repoUrl": "https://github.com/FalkorDB/JFalkorDB",
   "entries": {
     "Client latency": [
@@ -23348,6 +23348,135 @@ window.BENCHMARK_DATA = {
           {
             "name": "client_p99 @load=64",
             "value": 74940.922,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "307409954+falkordb-release-please[bot]@users.noreply.github.com",
+            "name": "falkordb-release-please[bot]",
+            "username": "falkordb-release-please[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "df3798907506e3f6b8c44119295c65f2f70992fe",
+          "message": "chore(master): release 0.19.0 (#563)\n\n* chore(master): release 0.19.0\n\n* docs: point README Official Releases snippet at 0.19.0\n\nReadmeVersionTest requires the release snippet to match the latest\nCHANGELOG.md version; it is intentionally not auto-updated (#401).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: falkordb-release-please[bot] <307409954+falkordb-release-please[bot]@users.noreply.github.com>\nCo-authored-by: Barak Bar Orion <barak.bar@gmail.com>\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T07:18:43+02:00",
+          "tree_id": "a3e1b281551834eb40238ad7fdea10b42220cd6c",
+          "url": "https://github.com/FalkorDB/JFalkorDB/commit/df3798907506e3f6b8c44119295c65f2f70992fe"
+        },
+        "date": 1796620844167,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "client_p50 @load=1",
+            "value": 178.354,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=1",
+            "value": 222.351,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=1",
+            "value": 250.919,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=2",
+            "value": 215.218,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=2",
+            "value": 278.78,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=2",
+            "value": 344.252,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=4",
+            "value": 295.46,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=4",
+            "value": 453.104,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=4",
+            "value": 544.595,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=8",
+            "value": 502.646,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=8",
+            "value": 835.919,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=8",
+            "value": 1030.06,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=16",
+            "value": 597.263,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=16",
+            "value": 5280.867,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=16",
+            "value": 11305.079,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=32",
+            "value": 602.473,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=32",
+            "value": 15175.334,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=32",
+            "value": 32950.833,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=64",
+            "value": 593.827,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=64",
+            "value": 35064.816,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=64",
+            "value": 74832.525,
             "unit": "us"
           }
         ]
