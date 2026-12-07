@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.19.0](https://github.com/FalkorDB/JFalkorDB/compare/v0.18.0...v0.19.0) (2026-12-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** bump redis.clients:jedis from 8.0.2 to 8.1.0 ([#557](https://github.com/FalkorDB/JFalkorDB/issues/557))
+
+### Bug Fixes
+
+* **deps:** bump redis.clients:jedis from 8.0.2 to 8.1.0 ([#557](https://github.com/FalkorDB/JFalkorDB/issues/557)) ([63438fb](https://github.com/FalkorDB/JFalkorDB/commit/63438fb20ba18312b5ef38d9dfd005592b122fd6))
+
 ## [0.18.0](https://github.com/FalkorDB/JFalkorDB/compare/v0.17.0...v0.18.0) (2026-11-28)
 
 
