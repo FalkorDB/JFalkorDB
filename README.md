@@ -53,7 +53,7 @@ and
     <dependency>
       <groupId>com.falkordb</groupId>
       <artifactId>jfalkordb</artifactId>
-      <version>0.19.0</version> <!-- x-release-please-version -->
+      <version>0.19.1-SNAPSHOT</version> <!-- x-release-please-version -->
     </dependency>
   </dependencies>
 ```
