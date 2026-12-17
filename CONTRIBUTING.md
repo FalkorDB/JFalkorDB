@@ -13,6 +13,31 @@ Thanks for contributing! This guide covers the local workflow and the `just` rec
 - **Docker** — for a local FalkorDB (the tests need a running server).
 - Maven is provided by the wrapper (`./mvnw`); you don't need to install Maven.
 
+### NixOS / Nix
+
+`flake.nix` provides a dev shell with everything above except the Docker daemon: JDK 21, `just`,
+Python with `pyspelling`, `aspell` (English), the Docker CLI, `git` and `gh`. It also exports
+`JAVA_8_HOME`, `JAVA_11_HOME` and `JAVA_17_HOME` for the runtime smokes. Enter it with `nix develop`,
+or let [direnv](https://direnv.net/) load it on `cd` (run `direnv allow` once to trust `.envrc`):
+
+```bash
+nix develop                          # or: direnv allow
+just verify
+just db-up && just verify-jdk8 "$JAVA_8_HOME"
+```
+
+The Docker daemon comes from the host. On NixOS, enable it in your system configuration and add
+yourself to the `docker` group; with rootless Podman instead, point `DOCKER_HOST` at its socket.
+
+```nix
+virtualisation.docker.enable = true;
+users.users.<you>.extraGroups = [ "docker" ];
+```
+
+`just nix-check` (the CI **`nix`** workflow) proves the shell still runs the recipes, and checks that
+its JDK matches `.sdkmanrc`. When you change the build JDK, update both. Run `nix flake update` to
+bump `flake.lock`; a weekly CI run already tests the newest nixpkgs and opens an issue when it breaks.
+
 ## Development loop
 
 This repo ships a [`just`](https://github.com/casey/just) file that mirrors the commands CI runs — it

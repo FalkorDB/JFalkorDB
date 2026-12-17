@@ -42,3 +42,11 @@ dependency-reduced-pom.xml
 
 # jqwik property-test failure database (local replay only)
 .jqwik-database
+
+# Nix / direnv
+.direnv/
+result
+result-*
+
+# Python bytecode (scripts/, benchmarks/)
+__pycache__/

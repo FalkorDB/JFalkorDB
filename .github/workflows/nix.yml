@@ -1,0 +1,72 @@
+name: Nix dev shell
+
+# Keeps the Nix dev shell (flake.nix, for NixOS / Nix contributors) working: `just nix-check` builds
+# the shell and runs recipes inside it. On PRs and pushes it runs only when the files the shell depends
+# on change, against the locked nixpkgs. Weekly (and on demand) it also runs against the newest
+# nixpkgs-unstable without touching flake.lock, so a package nixpkgs drops (as it dropped JDK 23)
+# raises an issue before anyone bumps the lock. Not a required check: it guards contributor tooling,
+# not the published artifact.
+
+on:
+  push:
+    branches: [master]
+    paths: &nix-paths
+      - flake.nix
+      - flake.lock
+      - .envrc
+      - .sdkmanrc
+      - Justfile
+      - scripts/**
+      - .github/spellcheck-settings.yml
+      - .github/workflows/nix.yml
+  pull_request:
+    branches: [master]
+    paths: *nix-paths
+  schedule:
+    - cron: '0 4 * * 1' # weekly, Monday 04:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nix-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nix-check:
+    runs-on: ubuntu-latest
+    # Without this the job inherits the six hour default; a hung run should fail, not linger.
+    timeout-minutes: 45
+
+    name: nix-check (${{ matrix.nixpkgs }} nixpkgs)
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # The newest-nixpkgs leg only runs weekly / on demand, so a PR never fails on upstream churn.
+        nixpkgs: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["locked","unstable"]' || '["locked"]') }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      # just runs on the host so the recipe itself is what CI exercises; the recipe enters the shell.
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+      - name: Check the Nix dev shell (via just)
+        run: just nix-check ${{ matrix.nixpkgs == 'unstable' && 'github:NixOS/nixpkgs/nixos-unstable' || '' }}
+
+  # A cron job has nobody watching it, so a failing weekly run raises an issue (same shared reporter as
+  # the version canary). `cancelled` counts too: a timed-out run is exactly what this should flag.
+  report-scheduled-failure:
+    name: Report scheduled failure
+    needs: [nix-check]
+    if: ${{ always() && github.event_name == 'schedule' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
+    permissions:
+      issues: write
+    uses: FalkorDB/.github/.github/workflows/report-scheduled-failure.yml@126ec30105d98bdfb62b5631e92aa149fc0e5ad1 # 2026-08-13
+    with:
+      issue-title: "Nix dev shell check is failing"
+    secrets:
+      DRIVERS_GOOGLE_CHAT_WEBHOOK_URL: ${{ secrets.DRIVERS_GOOGLE_CHAT_WEBHOOK_URL }}

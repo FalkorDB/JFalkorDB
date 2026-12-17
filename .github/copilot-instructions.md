@@ -35,6 +35,7 @@ recipe; recipes call the pinned Maven Wrapper (`./mvnw`).
 | `just spellcheck` | Spellcheck the Markdown docs (the CI `spellcheck` gate). |
 | `just examples` | Compile the standalone `examples/` module (runnable public-API examples) with `--release 8` against the built jar — the CI **`examples`** gate. Run one via the Exec plugin (see `examples/README.md`). |
 | `just db-up` / `just db-down` | Manage a local FalkorDB container. |
+| `just nix-check [nixpkgs]` | Prove the `flake.nix` dev shell (for NixOS / Nix contributors) still works: `nix flake check`, its JDK matches `.sdkmanrc`, then `test` + `spellcheck` + `falkordb-image-test` and the JDK-8 smoke inside it. The CI **`nix`** workflow runs it on PRs that touch the shell's inputs (`flake.*`, `Justfile`, `.sdkmanrc`, …), and weekly against the newest nixpkgs too (opens an issue on failure). Needs Nix + Docker. Keep the flake's JDK in step with `.sdkmanrc`. |
 | `just bench` / `just bench-one <loads>` | Client load-sweep benchmark — client latency (total − server) vs throughput across concurrency levels; feeds the `master` gh-pages trend radar + Pages curve. |
 | `just bench-compare <base_ref>` | Same-machine A/B: benchmark HEAD vs `<base_ref>` back-to-back on one machine and compare (the CI **`benchmark-pr`** job). Cancels hosted-runner speed variance, unlike the cross-runner stored-baseline radar. Needs a clean tree + a server (like `just bench`). |
 
