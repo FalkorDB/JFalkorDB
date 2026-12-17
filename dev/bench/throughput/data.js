@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796620847898,
+  "lastUpdate": 1797502114775,
   "repoUrl": "https://github.com/FalkorDB/JFalkorDB",
   "entries": {
     "Throughput": [
@@ -10737,6 +10737,65 @@ window.BENCHMARK_DATA = {
           {
             "name": "throughput @load=64",
             "value": 11301.667,
+            "unit": "ops/s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "barak.bar@gmail.com",
+            "name": "Barak Bar Orion",
+            "username": "barakb"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "9cd3f865194567030e45ddcc81058a83fffaf363",
+          "message": "build: add Nix flake dev shell and CI check (#572)\n\n* build: add Nix flake dev shell and CI check\n\nAdd flake.nix (+ flake.lock) and a direnv .envrc so NixOS / Nix\ncontributors get the toolchain the just recipes need: JDK 21, just,\npython3 with pyspelling, aspell (en), unzip, the Docker CLI, git and gh,\nplus JAVA_8/11/17_HOME for the runtime smokes.\n\n`just nix-check` proves the shell still works (flake check, JDK matches\n.sdkmanrc, unit tests, spellcheck, image-resolver tests and the JDK-8\nsmoke), and the new `nix` workflow runs it on PRs touching the shell's\ninputs and weekly against the newest nixpkgs, reporting failures.\n\nNix-specific fixes the check surfaced: the shell needs unzip (else\n./mvnw fetches the .tar.gz Maven and fails the pinned .zip checksum),\nunsets mkShell's SOURCE_DATE_EPOCH (1980-01-01 breaks the javadoc jar),\nand the wordlist gains words nixpkgs' newer aspell dictionary rejects.\nAlso ignore __pycache__/.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* build: address review on the Nix dev shell\n\n- nix.yml: report scheduled failures with a Nix-specific message (Chat,\n  or a tracking issue) instead of the shared reporter, whose text says\n  the FalkorDB edge server broke the client.\n- flake.nix: drop x86_64-darwin; nixpkgs 26.11 refuses to evaluate it.\n- nix-check: refuse to take over an existing jfalkordb-dev container,\n  and pin the JDK-8 smoke to the server it started (unset FALKORDB_URL /\n  sentinel vars, set host/port).\n- db-up: publish FalkorDB on loopback only.\n- CONTRIBUTING: document the nix-command/flakes prerequisite.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* build: forward db overrides to nested just calls in nix-check\n\nThe guard used the overridden container name while the nested\n`just db-up` / `db-down` fell back to the defaults, so an existing\njfalkordb-dev could pass the guard and still be replaced. Forward\ncontainer/port/image so guard, startup and cleanup agree.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-17T12:06:04+02:00",
+          "tree_id": "d5f46c2213e10acd333ffb4f65456c177f595066",
+          "url": "https://github.com/FalkorDB/JFalkorDB/commit/9cd3f865194567030e45ddcc81058a83fffaf363"
+        },
+        "date": 1797502114726,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "throughput @load=1",
+            "value": 5371.667,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=2",
+            "value": 9992.667,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=4",
+            "value": 15418,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=8",
+            "value": 19206,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=16",
+            "value": 18888,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=32",
+            "value": 18430.333,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=64",
+            "value": 18375.333,
             "unit": "ops/s"
           }
         ]
