@@ -1,0 +1,106 @@
+name: Nix dev shell
+
+# Keeps the Nix dev shell (flake.nix, for NixOS / Nix contributors) working: `just nix-check` builds
+# the shell and runs recipes inside it. On PRs and pushes it runs only when the files the shell depends
+# on change, against the locked nixpkgs. Weekly (and on demand) it also runs against the newest
+# nixpkgs-unstable without touching flake.lock, so a package nixpkgs drops (as it dropped JDK 23)
+# raises an issue before anyone bumps the lock. Not a required check: it guards contributor tooling,
+# not the published artifact.
+
+on:
+  push:
+    branches: [master]
+    paths: &nix-paths
+      - flake.nix
+      - flake.lock
+      - .envrc
+      - .sdkmanrc
+      - Justfile
+      - scripts/**
+      - .github/spellcheck-settings.yml
+      - .github/workflows/nix.yml
+  pull_request:
+    branches: [master]
+    paths: *nix-paths
+  schedule:
+    - cron: '0 4 * * 1' # weekly, Monday 04:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nix-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nix-check:
+    runs-on: ubuntu-latest
+    # Without this the job inherits the six hour default; a hung run should fail, not linger.
+    timeout-minutes: 45
+
+    name: nix-check (${{ matrix.nixpkgs }} nixpkgs)
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # The newest-nixpkgs leg only runs weekly / on demand, so a PR never fails on upstream churn.
+        nixpkgs: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["locked","unstable"]' || '["locked"]') }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      # just runs on the host so the recipe itself is what CI exercises; the recipe enters the shell.
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+      - name: Check the Nix dev shell (via just)
+        run: just nix-check ${{ matrix.nixpkgs == 'unstable' && 'github:NixOS/nixpkgs/nixos-unstable' || '' }}
+
+  # A cron job has nobody watching it, so a failing weekly run posts to the drivers' Google Chat, or
+  # opens / updates a tracking issue while that webhook isn't configured. Same pattern as the shared
+  # FalkorDB/.github reporter the version canary uses, but that one's message is fixed to "the edge
+  # server broke this client", which would mislabel a nixpkgs/toolchain failure. `cancelled` counts
+  # too: a timed-out run is exactly what this should flag.
+  report-scheduled-failure:
+    name: Report scheduled failure
+    needs: [nix-check]
+    if: ${{ always() && github.event_name == 'schedule' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      DRIVERS_GOOGLE_CHAT_WEBHOOK_URL: ${{ secrets.DRIVERS_GOOGLE_CHAT_WEBHOOK_URL }}
+      MESSAGE: >-
+        The weekly `${{ github.workflow }}` run in ${{ github.repository }} failed. This is contributor
+        tooling (flake.nix), not the published client: either the locked shell broke, or the newest
+        nixpkgs dropped or changed a package the shell uses (see which `nix-check` leg failed).
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Notify Google Chat
+        if: ${{ env.DRIVERS_GOOGLE_CHAT_WEBHOOK_URL != '' }}
+        run: |
+          jq -n --arg text "$MESSAGE"$'\n'"<$RUN_URL|View the run>" '{text: $text}' > payload.json
+          curl -sS --fail-with-body -X POST -H 'Content-Type: application/json' \
+            -d @payload.json "$DRIVERS_GOOGLE_CHAT_WEBHOOK_URL"
+      - name: Open or update a tracking issue
+        if: ${{ env.DRIVERS_GOOGLE_CHAT_WEBHOOK_URL == '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: Nix dev shell check is failing
+          LABEL: nix-devshell-failure
+        run: |
+          body="$MESSAGE"$'\n\n'"$RUN_URL"
+          # Create the label only when missing (`--force` would overwrite an existing one's settings).
+          if ! gh api "repos/$GH_REPO/labels/$LABEL" --silent 2>/dev/null; then
+            gh label create "$LABEL" --color d93f0b --description "Weekly Nix dev shell check is failing"
+          fi
+          # Find the issue by label (GraphQL listing, immediately consistent) rather than search.
+          number=$(gh issue list --state open --label "$LABEL" --limit 100 \
+            --json number,title --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$TITLE" --body "$body" --label "$LABEL"
+          fi

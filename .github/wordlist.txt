@@ -65,3 +65,12 @@ SNI
 hostname
 balancer
 Javadoc
+NixOS
+nixpkgs
+direnv
+Podman
+CI
+ms
+graph's
+procedure's
+context's

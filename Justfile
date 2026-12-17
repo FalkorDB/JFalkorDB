@@ -257,6 +257,43 @@ bench-compare base_ref threshold="1.25" loads="1,2,4,8,16,32,64":
         --threshold "{{threshold}}" --base-label "{{base_ref}}" --head-label "$orig_ref" \
         | tee benchmarks/target/bench-compare.md
 
+# --- Nix dev shell (flake.nix; needs Nix with flakes, and Docker for the JDK 8 smoke) ---
+
+# Prove the Nix dev shell still runs the recipes (the CI `nix` gate): `nix flake check`, the shell's JDK
+# matches .sdkmanrc, then unit tests, spellcheck and the image-resolver tests inside the shell, and
+# the Java-8 runtime smoke on the shell's JAVA_8_HOME against a `db-up` server. Pass a nixpkgs ref
+# (e.g. `github:NixOS/nixpkgs/nixos-unstable`) to try a newer nixpkgs without touching flake.lock;
+# the weekly CI run does that to catch packages nixpkgs is about to drop.
+nix-check nixpkgs="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    override=()
+    if [ -n "{{nixpkgs}}" ]; then override=(--override-input nixpkgs "{{nixpkgs}}"); fi
+    nix flake check "${override[@]}"
+    nix develop "${override[@]}" --command bash -euo pipefail -c '
+        want="$(sed -n "s/^java=\([0-9]*\).*/\1/p" .sdkmanrc)"
+        got="$(java -XshowSettings:properties -version 2>&1 | sed -n "s/^ *java.specification.version = //p")"
+        if [ "$want" != "$got" ]; then
+            echo "flake.nix JDK is $got but .sdkmanrc pins $want: keep them in step" >&2
+            exit 1
+        fi
+        just test spellcheck falkordb-image-test
+        # db-up replaces any container of this name and the trap removes it, so never take over one
+        # someone else started: only a container this check created gets cleaned up.
+        # Nested `just` runs start from the defaults, so forward any container/port/image override:
+        # the guard, startup and cleanup must all target the same server.
+        db="container={{container}} port={{port}} image={{image}}"
+        if docker container inspect {{container}} >/dev/null 2>&1; then
+            echo "container {{container}} already exists; stop it (just $db db-down) and rerun" >&2
+            exit 1
+        fi
+        trap "just $db db-down" EXIT
+        just $db db-up
+        # Pin the no-arg driver to the server just started, whatever FALKORDB_* the caller has set.
+        env -u FALKORDB_URL -u FALKORDB_SENTINEL_MASTER -u FALKORDB_SENTINELS \
+            FALKORDB_HOST=localhost FALKORDB_PORT={{port}} just verify-jdk8 "$JAVA_8_HOME"
+    '
+
 # --- Publish (run by the snapshot/release CI workflows; not for day-to-day local use) ---
 
 # Pre-fetch every plugin and dependency (the CI warm-up), so a transient Maven Central error fails here
@@ -320,7 +357,7 @@ db-up:
     #!/usr/bin/env bash
     set -euo pipefail
     docker rm -f {{container}} >/dev/null 2>&1 || true
-    docker run -d --name {{container}} -p {{port}}:6379 {{image}} >/dev/null
+    docker run -d --name {{container}} -p 127.0.0.1:{{port}}:6379 {{image}} >/dev/null
     for _ in $(seq 1 30); do
         if docker exec {{container}} redis-cli ping 2>/dev/null | grep -q PONG; then exit 0; fi
         sleep 1
