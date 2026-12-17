@@ -280,12 +280,15 @@ nix-check nixpkgs="":
         just test spellcheck falkordb-image-test
         # db-up replaces any container of this name and the trap removes it, so never take over one
         # someone else started: only a container this check created gets cleaned up.
+        # Nested `just` runs start from the defaults, so forward any container/port/image override:
+        # the guard, startup and cleanup must all target the same server.
+        db="container={{container}} port={{port}} image={{image}}"
         if docker container inspect {{container}} >/dev/null 2>&1; then
-            echo "container {{container}} already exists; stop it (just db-down) and rerun" >&2
+            echo "container {{container}} already exists; stop it (just $db db-down) and rerun" >&2
             exit 1
         fi
-        trap "just db-down" EXIT
-        just db-up
+        trap "just $db db-down" EXIT
+        just $db db-up
         # Pin the no-arg driver to the server just started, whatever FALKORDB_* the caller has set.
         env -u FALKORDB_URL -u FALKORDB_SENTINEL_MASTER -u FALKORDB_SENTINELS \
             FALKORDB_HOST=localhost FALKORDB_PORT={{port}} just verify-jdk8 "$JAVA_8_HOME"
