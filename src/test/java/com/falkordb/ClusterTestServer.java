@@ -3,6 +3,7 @@ package com.falkordb;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
@@ -26,6 +27,14 @@ final class ClusterTestServer {
     private static final int NODES = 3;
     private static final String READY = "CLUSTER_READY";
 
+    /**
+     * Where the nodes keep their cluster config ({@code nodes.conf}) and data: a tmpfs, not the host disk. A node
+     * fsyncs its {@code nodes.conf} before it answers some cluster commands (e.g. {@code CLUSTER SETSLOT <slot> NODE}
+     * on the node importing the slot, which bumps its config epoch), so on a busy CI disk that reply could take longer
+     * than a client's read timeout. On a tmpfs the fsync costs nothing.
+     */
+    private static final String STATE = "/cluster";
+
     private static final List<String> nodes;
 
     static {
@@ -36,6 +45,8 @@ final class ClusterTestServer {
             GenericContainer<?> container = new GenericContainer<>(FalkorDbImage.resolve(FalkorDbImage.pickOverride(
                             System.getProperty("FALKORDB_IMAGE"), () -> System.getenv("FALKORDB_IMAGE"))))
                     .withCreateContainerCmdModifier(cmd -> cmd.withEntrypoint("sh", "-c", startScript()))
+                    // The nodes keep their state in memory, see STATE.
+                    .withTmpFs(Collections.singletonMap(STATE, "rw"))
                     .waitingFor(Wait.forLogMessage(".*" + READY + ".*", 1))
                     .withStartupTimeout(Duration.ofMinutes(2));
             // Fixed host ports on purpose, see the class comment. One call: it replaces earlier bindings.
@@ -88,9 +99,9 @@ final class ClusterTestServer {
                     .append(port)
                     .append(" --cluster-announce-bus-port ")
                     .append(port + 10000)
-                    .append(" --cluster-config-file /tmp/nodes-")
+                    .append(" --cluster-config-file " + STATE + "/nodes-")
                     .append(port)
-                    .append(".conf --cluster-node-timeout 5000 --dir /tmp")
+                    .append(".conf --cluster-node-timeout 5000 --dir " + STATE)
                     .append(" --loadmodule /var/lib/falkordb/bin/falkordb.so --daemonize yes; ");
             members.append(" 127.0.0.1:").append(port);
         }
