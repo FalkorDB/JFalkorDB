@@ -278,9 +278,17 @@ nix-check nixpkgs="":
             exit 1
         fi
         just test spellcheck falkordb-image-test
+        # db-up replaces any container of this name and the trap removes it, so never take over one
+        # someone else started: only a container this check created gets cleaned up.
+        if docker container inspect {{container}} >/dev/null 2>&1; then
+            echo "container {{container}} already exists; stop it (just db-down) and rerun" >&2
+            exit 1
+        fi
         trap "just db-down" EXIT
         just db-up
-        just verify-jdk8 "$JAVA_8_HOME"
+        # Pin the no-arg driver to the server just started, whatever FALKORDB_* the caller has set.
+        env -u FALKORDB_URL -u FALKORDB_SENTINEL_MASTER -u FALKORDB_SENTINELS \
+            FALKORDB_HOST=localhost FALKORDB_PORT={{port}} just verify-jdk8 "$JAVA_8_HOME"
     '
 
 # --- Publish (run by the snapshot/release CI workflows; not for day-to-day local use) ---
@@ -346,7 +354,7 @@ db-up:
     #!/usr/bin/env bash
     set -euo pipefail
     docker rm -f {{container}} >/dev/null 2>&1 || true
-    docker run -d --name {{container}} -p {{port}}:6379 {{image}} >/dev/null
+    docker run -d --name {{container}} -p 127.0.0.1:{{port}}:6379 {{image}} >/dev/null
     for _ in $(seq 1 30); do
         if docker exec {{container}} redis-cli ping 2>/dev/null | grep -q PONG; then exit 0; fi
         sleep 1

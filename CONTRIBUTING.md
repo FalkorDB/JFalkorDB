@@ -26,10 +26,14 @@ just verify
 just db-up && just verify-jdk8 "$JAVA_8_HOME"
 ```
 
-The Docker daemon comes from the host. On NixOS, enable it in your system configuration and add
-yourself to the `docker` group; with rootless Podman instead, point `DOCKER_HOST` at its socket.
+Two things come from the host. The flake commands (`nix develop`, `just nix-check`, `nix flake
+update`) need the `nix-command` and `flakes` experimental features of Nix, and the tests need a Docker
+daemon. On NixOS, enable both in your system configuration and add yourself to the `docker` group;
+with rootless Podman instead, point `DOCKER_HOST` at its socket. On other systems, add
+`experimental-features = nix-command flakes` to `~/.config/nix/nix.conf`.
 
 ```nix
+nix.settings.experimental-features = [ "nix-command" "flakes" ];
 virtualisation.docker.enable = true;
 users.users.<you>.extraGroups = [ "docker" ];
 ```
