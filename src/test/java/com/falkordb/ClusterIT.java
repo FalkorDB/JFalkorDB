@@ -322,6 +322,8 @@ public class ClusterIT {
                 Jedis to = new Jedis(target.address)) {
             boolean created = false;
             boolean migrated = false;
+            Throwable failure = null;
+            RuntimeException cleanupFailure = null;
             try {
                 driver.graph(graph).query("CREATE (:Person {name:'a'})");
                 created = true;
@@ -342,27 +344,42 @@ public class ClusterIT {
                         .next()
                         .getValue(0);
                 assertEquals(2L, nodes.longValue());
+            } catch (RuntimeException | Error e) {
+                failure = e;
+                throw e;
             } finally {
-                // Leave a settled cluster for the other tests, however far the migration got.
-                if (migrated) {
-                    // the graph is on the target: give it the slot on every primary, the two involved first
-                    to.clusterSetSlotNode(slot, target.id);
-                    from.clusterSetSlotNode(slot, target.id);
-                    for (Primary other : primaries) {
-                        if (!other.id.equals(source.id) && !other.id.equals(target.id)) {
-                            try (Jedis node = new Jedis(other.address)) {
-                                node.clusterSetSlotNode(slot, target.id);
+                // Leave a settled cluster for the other tests, however far the migration got. A failure here must
+                // not hide the test's own: it is attached to it instead.
+                try {
+                    if (migrated) {
+                        // the graph is on the target: give it the slot on every primary, the two involved first
+                        to.clusterSetSlotNode(slot, target.id);
+                        from.clusterSetSlotNode(slot, target.id);
+                        for (Primary other : primaries) {
+                            if (!other.id.equals(source.id) && !other.id.equals(target.id)) {
+                                try (Jedis node = new Jedis(other.address)) {
+                                    node.clusterSetSlotNode(slot, target.id);
+                                }
                             }
                         }
+                    } else {
+                        // the graph never left the source: call the migration off
+                        to.clusterSetSlotStable(slot);
+                        from.clusterSetSlotStable(slot);
                     }
-                } else {
-                    // the graph never left the source: call the migration off
-                    to.clusterSetSlotStable(slot);
-                    from.clusterSetSlotStable(slot);
+                    if (created) {
+                        driver.graph(graph).deleteGraph();
+                    }
+                } catch (RuntimeException cleanup) {
+                    if (failure == null) {
+                        cleanupFailure = cleanup;
+                    } else {
+                        failure.addSuppressed(cleanup);
+                    }
                 }
-                if (created) {
-                    driver.graph(graph).deleteGraph();
-                }
+            }
+            if (cleanupFailure != null) {
+                throw cleanupFailure;
             }
         }
     }
