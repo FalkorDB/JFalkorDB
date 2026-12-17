@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797506473342,
+  "lastUpdate": 1797508233153,
   "repoUrl": "https://github.com/FalkorDB/JFalkorDB",
   "entries": {
     "Client latency": [
@@ -23735,6 +23735,135 @@ window.BENCHMARK_DATA = {
           {
             "name": "client_p99 @load=64",
             "value": 68470.163,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "barak.bar@gmail.com",
+            "name": "Barak Bar Orion",
+            "username": "barakb"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "c669ec53ac8476bca21add45daafa1903d5dd5a1",
+          "message": "test: keep the cluster test nodes' state on tmpfs so SETSLOT can't stall on fsync (#574)\n\nClusterIT.aGraphInTheMiddleOfAMigrationIsFollowedThroughAsk failed on\nmaster (verify min/resp3) with a 2 s read timeout on\nCLUSTER SETSLOT <slot> NODE <target> sent to the importing node. That call\nbumps the node's config epoch, and Redis fsyncs nodes.conf before it\nreplies (clusterBumpConfigEpochWithoutConsensus schedules\nSAVE_CONFIG|FSYNC_CONFIG, done in clusterBeforeSleep). The nodes kept\nnodes.conf in the container's /tmp on the runner's disk, so a busy CI disk\ncould stall that reply past the client's timeout.\n\nKeep the nodes' config and data on a tmpfs instead. Also stop the test's\ncleanup from hiding the test's own failure: a cleanup error is now added\nto it as suppressed, and only thrown on its own when the test passed.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-17T13:48:07+02:00",
+          "tree_id": "021e006dd1b09fea02e25415a962f0913796f0cf",
+          "url": "https://github.com/FalkorDB/JFalkorDB/commit/c669ec53ac8476bca21add45daafa1903d5dd5a1"
+        },
+        "date": 1797508232443,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "client_p50 @load=1",
+            "value": 106.551,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=1",
+            "value": 130.628,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=1",
+            "value": 146.932,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=2",
+            "value": 143.015,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=2",
+            "value": 177.678,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=2",
+            "value": 230.558,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=4",
+            "value": 201.254,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=4",
+            "value": 311.48,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=4",
+            "value": 382.827,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=8",
+            "value": 344.85,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=8",
+            "value": 580.285,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=8",
+            "value": 724.102,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=16",
+            "value": 398.861,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=16",
+            "value": 3635.972,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=16",
+            "value": 8224.378,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=32",
+            "value": 403.829,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=32",
+            "value": 10348.219,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=32",
+            "value": 22371.204,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=64",
+            "value": 401.556,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=64",
+            "value": 24150.39,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=64",
+            "value": 55914.92,
             "unit": "us"
           }
         ]
