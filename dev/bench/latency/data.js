@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797784397671,
+  "lastUpdate": 1797784682214,
   "repoUrl": "https://github.com/FalkorDB/JFalkorDB",
   "entries": {
     "Client latency": [
@@ -24122,6 +24122,135 @@ window.BENCHMARK_DATA = {
           {
             "name": "client_p99 @load=64",
             "value": 53659.224,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "cf09237e1029ad899abd036af5b17ca6ae9f1f27",
+          "message": "build(deps-dev): bump org.codehaus.mojo:animal-sniffer-maven-plugin (#576)\n\nBumps [org.codehaus.mojo:animal-sniffer-maven-plugin](https://github.com/mojohaus/animal-sniffer) from 1.29.2 to 1.30.0.\n- [Release notes](https://github.com/mojohaus/animal-sniffer/releases)\n- [Commits](https://github.com/mojohaus/animal-sniffer/compare/1.29.2...1.30.0)\n\n---\nupdated-dependencies:\n- dependency-name: org.codehaus.mojo:animal-sniffer-maven-plugin\n  dependency-version: 1.30.0\n  dependency-type: direct:development\n  update-type: version-update:semver-minor\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-20T18:35:20+02:00",
+          "tree_id": "ab860cfb94848fd580a3846905f11767fed40821",
+          "url": "https://github.com/FalkorDB/JFalkorDB/commit/cf09237e1029ad899abd036af5b17ca6ae9f1f27"
+        },
+        "date": 1797784681225,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "client_p50 @load=1",
+            "value": 178.114,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=1",
+            "value": 219.282,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=1",
+            "value": 242.385,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=2",
+            "value": 214.844,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=2",
+            "value": 260.447,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=2",
+            "value": 294.443,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=4",
+            "value": 299.792,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=4",
+            "value": 472.387,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=4",
+            "value": 592.072,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=8",
+            "value": 498.326,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=8",
+            "value": 822.464,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=8",
+            "value": 1007.011,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=16",
+            "value": 588.566,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=16",
+            "value": 5327.499,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=16",
+            "value": 11481.635,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=32",
+            "value": 591.191,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=32",
+            "value": 15097.648,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=32",
+            "value": 31731.558,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=64",
+            "value": 637.999,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=64",
+            "value": 35770.776,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=64",
+            "value": 77352.633,
             "unit": "us"
           }
         ]
