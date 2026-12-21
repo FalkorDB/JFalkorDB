@@ -1,0 +1,8 @@
+# FalkorDB/auryn-test-impact (the `auryn-record` / `auryn-select` jobs in maven.yml): the test suite
+# whose per-test coverage Auryn records. Only the root build: examples/, smoke-test/, pin-check/ and
+# benchmarks/ are separate gates. `just auryn-mvn` adds the `auryn-record` profile, so the recording's
+# single `mvn test` runs the *IT suite (Failsafe, Testcontainers) as well as the *Test one.
+[[runner]]
+name = "jfalkordb"
+kind = "maven"
+command = "just auryn-mvn"
