@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.1](https://github.com/FalkorDB/JFalkorDB/compare/v0.19.0...v0.19.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** bump com.google.errorprone:error_prone_core ([#575](https://github.com/FalkorDB/JFalkorDB/issues/575)) ([8ab0b05](https://github.com/FalkorDB/JFalkorDB/commit/8ab0b05ecef62325bfc578e96c6373a0b22d57b1))
+
 ## [0.19.0](https://github.com/FalkorDB/JFalkorDB/compare/v0.18.0...v0.19.0) (2026-12-06)
 
 
