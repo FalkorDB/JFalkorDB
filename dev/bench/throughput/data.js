@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797784988122,
+  "lastUpdate": 1798034301362,
   "repoUrl": "https://github.com/FalkorDB/JFalkorDB",
   "entries": {
     "Throughput": [
@@ -11150,6 +11150,65 @@ window.BENCHMARK_DATA = {
           {
             "name": "throughput @load=64",
             "value": 11378.667,
+            "unit": "ops/s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "barak.bar@gmail.com",
+            "name": "Barak Bar Orion",
+            "username": "barakb"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "bb2d30b3a63138ebe2135c1610fea293e66e7812",
+          "message": "build(deps): batch the open Dependabot bumps (#586)\n\n- org.apache.maven.plugins:maven-source-plugin 3.4.0 -> 3.5.0 (#585)\n- org.codehaus.mojo:extra-enforcer-rules 1.13.0 -> 1.14.0 (#578)\n- com.github.siom79.japicmp:japicmp-maven-plugin 0.28.0 -> 1.0.0 (#581)\n- googleapis/release-please-action 5.0.2 -> 5.0.3 (#583)\n- github/codeql-action/analyze 4.39.6 -> 4.39.7 (#582)\n- github/codeql-action/init 4.39.6 -> 4.39.7 (#580)\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-23T15:56:23+02:00",
+          "tree_id": "e4cbff9cdf6b4fcf697832b2f601ed5a4e2ec24c",
+          "url": "https://github.com/FalkorDB/JFalkorDB/commit/bb2d30b3a63138ebe2135c1610fea293e66e7812"
+        },
+        "date": 1798034301327,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "throughput @load=1",
+            "value": 9438.667,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=2",
+            "value": 15720,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=4",
+            "value": 21712,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=8",
+            "value": 26271,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=16",
+            "value": 25763.333,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=32",
+            "value": 25054,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=64",
+            "value": 25210.667,
             "unit": "ops/s"
           }
         ]
