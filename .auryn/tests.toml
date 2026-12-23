@@ -1,0 +1,15 @@
+# FalkorDB/auryn-test-impact (the `auryn-record` / `auryn-select` jobs in maven.yml): the test suite
+# whose per-test coverage Auryn records. Only the root build: examples/, smoke-test/, pin-check/ and
+# benchmarks/ are separate gates. `just auryn-mvn` adds the `auryn-record` profile, so the recording's
+# single `mvn test` runs the *IT suite (Failsafe, Testcontainers) as well as the *Test one.
+[[runner]]
+name = "jfalkordb"
+kind = "maven"
+command = "just auryn-mvn"
+# Coverage can't see these two depend on a change: they read repository files (README.md and
+# CHANGELOG.md; api/jfalkordb.api) and check every public signature by reflection. Both are fast,
+# server-free unit tests, so they run on every pull request.
+always = [
+  "src/test/java/com/falkordb/ApiSurfaceTest.java",
+  "src/test/java/com/falkordb/ReadmeVersionTest.java",
+]

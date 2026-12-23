@@ -542,5 +542,31 @@
 				</plugins>
 			</build>
 		</profile>
+
+		<!-- Auryn test impact recording (`just auryn-mvn`, run by the `auryn-record` CI job). Auryn
+		     records each test's coverage from a single `mvn test`, which stops before Failsafe's
+		     integration-test phase; this binds Failsafe to `test` too, so the server-backed *IT suite is
+		     recorded alongside the *Test one. integration-test alone never fails the build (Auryn reads
+		     the outcomes itself), and the default execution still runs at integration-test. OFF by default. -->
+		<profile>
+			<id>auryn-record</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-failsafe-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>auryn-integration-test</id>
+								<phase>test</phase>
+								<goals>
+									<goal>integration-test</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
 	</profiles>
 </project>
