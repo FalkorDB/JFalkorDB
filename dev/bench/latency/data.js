@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798511451335,
+  "lastUpdate": 1798554289467,
   "repoUrl": "https://github.com/FalkorDB/JFalkorDB",
   "entries": {
     "Client latency": [
@@ -25283,6 +25283,135 @@ window.BENCHMARK_DATA = {
           {
             "name": "client_p99 @load=64",
             "value": 52843.423,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "barak.bar@gmail.com",
+            "name": "Barak Bar Orion",
+            "username": "barakb"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "76de9cc8844d5b33cea62385dd8720971c4a57c7",
+          "message": "ci: save the Maven cache only from the lint job on master (#594)\n\n* ci: save the Maven cache only from the lint job on master\n\nPull requests saved ~220 MB Maven caches that no other branch can read.\nOn master the opposite happened: the snapshot version check finished\nfirst and saved an 11 MB, nearly empty repository under the shared key,\nso every other job got an exact hit on it and downloaded the rest again.\nMake every setup-java step read-only except lint on master, which\nresolves the full dependency set including the quality profile.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_013H23BsAyNjTnWAfuD4YwBj\n\n* ci: stop the snapshot job from saving a second Maven cache\n\nsetup-java already restores the cache that the lint job saves.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-29T16:22:15+02:00",
+          "tree_id": "bcc6eef32aaaa7898746f947fd2e8c8ba9478902",
+          "url": "https://github.com/FalkorDB/JFalkorDB/commit/76de9cc8844d5b33cea62385dd8720971c4a57c7"
+        },
+        "date": 1798554288312,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "client_p50 @load=1",
+            "value": 80.862,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=1",
+            "value": 97.619,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=1",
+            "value": 117.769,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=2",
+            "value": 103.267,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=2",
+            "value": 138.56,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=2",
+            "value": 175.127,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=4",
+            "value": 145.161,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=4",
+            "value": 231.847,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=4",
+            "value": 292.764,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=8",
+            "value": 249.85,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=8",
+            "value": 431.266,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=8",
+            "value": 548.344,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=16",
+            "value": 299.035,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=16",
+            "value": 2552.317,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=16",
+            "value": 6332.57,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=32",
+            "value": 308.719,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=32",
+            "value": 6838.646,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=32",
+            "value": 16512.633,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=64",
+            "value": 299.626,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=64",
+            "value": 14966.123,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=64",
+            "value": 34443.285,
             "unit": "us"
           }
         ]
