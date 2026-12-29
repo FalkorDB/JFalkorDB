@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798511453736,
+  "lastUpdate": 1798554291846,
   "repoUrl": "https://github.com/FalkorDB/JFalkorDB",
   "entries": {
     "Throughput": [
@@ -11563,6 +11563,65 @@ window.BENCHMARK_DATA = {
           {
             "name": "throughput @load=64",
             "value": 16292,
+            "unit": "ops/s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "barak.bar@gmail.com",
+            "name": "Barak Bar Orion",
+            "username": "barakb"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "76de9cc8844d5b33cea62385dd8720971c4a57c7",
+          "message": "ci: save the Maven cache only from the lint job on master (#594)\n\n* ci: save the Maven cache only from the lint job on master\n\nPull requests saved ~220 MB Maven caches that no other branch can read.\nOn master the opposite happened: the snapshot version check finished\nfirst and saved an 11 MB, nearly empty repository under the shared key,\nso every other job got an exact hit on it and downloaded the rest again.\nMake every setup-java step read-only except lint on master, which\nresolves the full dependency set including the quality profile.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_013H23BsAyNjTnWAfuD4YwBj\n\n* ci: stop the snapshot job from saving a second Maven cache\n\nsetup-java already restores the cache that the lint job saves.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-29T16:22:15+02:00",
+          "tree_id": "bcc6eef32aaaa7898746f947fd2e8c8ba9478902",
+          "url": "https://github.com/FalkorDB/JFalkorDB/commit/76de9cc8844d5b33cea62385dd8720971c4a57c7"
+        },
+        "date": 1798554291806,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "throughput @load=1",
+            "value": 8474,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=2",
+            "value": 13203.667,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=4",
+            "value": 19626.667,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=8",
+            "value": 24305.333,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=16",
+            "value": 22784.333,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=32",
+            "value": 22612,
+            "unit": "ops/s"
+          },
+          {
+            "name": "throughput @load=64",
+            "value": 23247.667,
             "unit": "ops/s"
           }
         ]
