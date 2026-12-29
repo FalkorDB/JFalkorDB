@@ -50,6 +50,7 @@ jobs:
         java-version: '21'
         distribution: 'temurin'
         cache: maven
+        cache-read-only: true # saved by the lint job in maven.yml
     - name: Install just
       uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
     # Resolve every plugin and dependency up front, with the retries from .mvn/maven.config, so a
@@ -107,6 +108,7 @@ jobs:
         java-version: '21'
         distribution: 'temurin'
         cache: maven
+        cache-read-only: true # saved by the lint job in maven.yml
     - name: Install just
       uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
     - name: Test the image resolver (via just)
@@ -154,6 +156,7 @@ jobs:
         java-version: '21'
         distribution: 'temurin'
         cache: maven
+        cache-read-only: true # saved by the lint job in maven.yml
     - name: Install just
       uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
     - name: Warm Maven cache (via just)
@@ -175,6 +178,9 @@ jobs:
         java-version: '21'
         distribution: 'temurin'
         cache: maven
+        # The only job that saves the Maven cache, and only on master: a PR's cache can't be read by
+        # other branches, and the first job to save wins the key, so a small job must not get there first.
+        cache-read-only: ${{ github.ref != 'refs/heads/master' }}
     - name: Install just
       uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
     - name: Warm Maven cache (via just)
@@ -196,6 +202,7 @@ jobs:
         java-version: '21'
         distribution: 'temurin'
         cache: maven
+        cache-read-only: true # saved by the lint job in maven.yml
     - name: Install just
       uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
     - name: Warm Maven cache (via just)
@@ -219,6 +226,7 @@ jobs:
         java-version: '21'
         distribution: 'temurin'
         cache: maven
+        cache-read-only: true # saved by the lint job in maven.yml
     - name: Install just
       uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
     - name: Warm Maven cache (via just)
@@ -250,6 +258,7 @@ jobs:
           21
         distribution: 'temurin'
         cache: maven
+        cache-read-only: true # saved by the lint job in maven.yml
     - name: Install just
       uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
     - name: Warm Maven cache (via just)
@@ -289,6 +298,7 @@ jobs:
           21
         distribution: 'temurin'
         cache: maven
+        cache-read-only: true # saved by the lint job in maven.yml
     - name: Install just
       uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
     - name: Warm Maven cache (via just)

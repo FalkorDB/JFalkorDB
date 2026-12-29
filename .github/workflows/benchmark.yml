@@ -41,6 +41,7 @@ jobs:
         java-version: '21'
         distribution: 'temurin'
         cache: maven
+        cache-read-only: true # saved by the lint job in maven.yml
     - name: Install just
       uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
     # Benchmarks PR head vs base back-to-back on this runner, writing benchmarks/target/bench-compare.md.
@@ -107,6 +108,7 @@ jobs:
         java-version: '21'
         distribution: 'temurin'
         cache: maven
+        cache-read-only: true # saved by the lint job in maven.yml
     - name: Install just
       uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
     - name: Run client load-sweep benchmark (via just)

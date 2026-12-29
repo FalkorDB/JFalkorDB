@@ -30,6 +30,7 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: maven
+          cache-read-only: true # saved by the lint job in maven.yml
       - name: Install just
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
       - name: Read project.version and check for -SNAPSHOT
@@ -61,19 +62,12 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: maven
+          cache-read-only: true # saved by the lint job in maven.yml
           server-id: central
           server-username: CENTRAL_USERNAME
           server-password: CENTRAL_TOKEN
           # gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }} # Value of the GPG private key to import
           # gpg-passphrase: MAVEN_GPG_PASSPHRASE # env variable for GPG private ke
-
-      - name: Cache dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: |
-            ~/.m2/repository
-            /var/cache/apt
-          key: jfalkordb-${{hashFiles('**/pom.xml')}}
 
       - name: Install just
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4

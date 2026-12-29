@@ -73,6 +73,7 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: maven
+          cache-read-only: true # saved by the lint job in maven.yml
           server-id: central
           server-username: MAVEN_CENTRAL_USERNAME
           server-password: MAVEN_CENTRAL_TOKEN
