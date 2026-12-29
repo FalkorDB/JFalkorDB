@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798508273445,
+  "lastUpdate": 1798509072226,
   "repoUrl": "https://github.com/FalkorDB/JFalkorDB",
   "entries": {
     "Client latency": [
@@ -24896,6 +24896,135 @@ window.BENCHMARK_DATA = {
           {
             "name": "client_p99 @load=64",
             "value": 75271.474,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "4e8dec05b69abe660d273e1d7ff118b1d3d6f337",
+          "message": "build(deps): bump actions/create-github-app-token from 3.4.0 to 3.5.0 (#593)\n\nBumps [actions/create-github-app-token](https://github.com/actions/create-github-app-token) from 3.4.0 to 3.5.0.\n- [Release notes](https://github.com/actions/create-github-app-token/releases)\n- [Changelog](https://github.com/actions/create-github-app-token/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/actions/create-github-app-token/compare/f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc...acaece7d8da19e4b5d04e168913c70a76932682e)\n\n---\nupdated-dependencies:\n- dependency-name: actions/create-github-app-token\n  dependency-version: 3.5.0\n  dependency-type: direct:production\n  update-type: version-update:semver-minor\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-29T03:48:49+02:00",
+          "tree_id": "fbca820b9072c741b46030b5851dad837b4edd6d",
+          "url": "https://github.com/FalkorDB/JFalkorDB/commit/4e8dec05b69abe660d273e1d7ff118b1d3d6f337"
+        },
+        "date": 1798509070836,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "client_p50 @load=1",
+            "value": 74.321,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=1",
+            "value": 85.397,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=1",
+            "value": 94.621,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=2",
+            "value": 86.99,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=2",
+            "value": 111.056,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=2",
+            "value": 133.189,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=4",
+            "value": 135.763,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=4",
+            "value": 223.364,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=4",
+            "value": 286.057,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=8",
+            "value": 233.278,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=8",
+            "value": 395.502,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=8",
+            "value": 495.23,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=16",
+            "value": 270.944,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=16",
+            "value": 2405.134,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=16",
+            "value": 5844.624,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=32",
+            "value": 282.683,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=32",
+            "value": 6103.188,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=32",
+            "value": 14459.314,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=64",
+            "value": 279.648,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=64",
+            "value": 15025.975,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=64",
+            "value": 34604.971,
             "unit": "us"
           }
         ]
