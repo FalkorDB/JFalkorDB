@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798034917121,
+  "lastUpdate": 1798507743057,
   "repoUrl": "https://github.com/FalkorDB/JFalkorDB",
   "entries": {
     "Client latency": [
@@ -24638,6 +24638,135 @@ window.BENCHMARK_DATA = {
           {
             "name": "client_p99 @load=64",
             "value": 56908.724,
+            "unit": "us"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a63ac08f643162386faa6f6fe4f557dc78cb8eff",
+          "message": "build(deps-dev): bump org.pitest:pitest-maven from 1.31.0 to 1.31.1 (#588)\n\nBumps [org.pitest:pitest-maven](https://github.com/hcoles/pitest) from 1.31.0 to 1.31.1.\n- [Release notes](https://github.com/hcoles/pitest/releases)\n- [Commits](https://github.com/hcoles/pitest/compare/1.31.0...1.31.1)\n\n---\nupdated-dependencies:\n- dependency-name: org.pitest:pitest-maven\n  dependency-version: 1.31.1\n  dependency-type: direct:development\n  update-type: version-update:semver-patch\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-29T03:26:51+02:00",
+          "tree_id": "74d5211ca3d8bd0f6450dd394f8c3a91876ba876",
+          "url": "https://github.com/FalkorDB/JFalkorDB/commit/a63ac08f643162386faa6f6fe4f557dc78cb8eff"
+        },
+        "date": 1798507741586,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "client_p50 @load=1",
+            "value": 108.72,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=1",
+            "value": 141.99,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=1",
+            "value": 169.21,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=2",
+            "value": 140.397,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=2",
+            "value": 179.234,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=2",
+            "value": 224.791,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=4",
+            "value": 203.089,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=4",
+            "value": 314.954,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=4",
+            "value": 386.228,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=8",
+            "value": 343.616,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=8",
+            "value": 574.697,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=8",
+            "value": 712.76,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=16",
+            "value": 412.637,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=16",
+            "value": 3650.195,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=16",
+            "value": 7863.667,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=32",
+            "value": 413.449,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=32",
+            "value": 10100.32,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=32",
+            "value": 22618.173,
+            "unit": "us"
+          },
+          {
+            "name": "client_p50 @load=64",
+            "value": 418.096,
+            "unit": "us"
+          },
+          {
+            "name": "client_p95 @load=64",
+            "value": 22763.828,
+            "unit": "us"
+          },
+          {
+            "name": "client_p99 @load=64",
+            "value": 51509.567,
             "unit": "us"
           }
         ]
