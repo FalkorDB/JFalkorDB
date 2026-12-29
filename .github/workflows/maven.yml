@@ -36,9 +36,91 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  # Test impact (FalkorDB/auryn-test-impact): a pull request's `build` and `verify-servers` legs run
+  # only the tests its change reaches. `auryn-record` records which code each test runs, on every push
+  # to master, into a code graph kept in the Actions cache (the first push, or one that touches a build
+  # file, records the whole suite: the `test` phase of `just auryn-mvn`, *IT included). `auryn-select`
+  # reads that graph on a pull request and hands the selection on. Whenever in doubt (no graph yet, a
+  # build file changed, code every test runs changed, Auryn failed) the whole `just verify` runs, and
+  # every push to master still runs the whole suite. A push run cancelled by a newer one records
+  # nothing; the next one records from the graph's own commit, so nothing is lost.
+  auryn-record:
+
+    if: github.event_name == 'push'
 
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      actions: write   # the graph lives in the Actions cache; older entries are deleted
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        persist-credentials: false
+    - name: Set up JDK 21
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+        cache: maven
+    - name: Install just
+      uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+    - name: Warm Maven cache (via just)
+      run: just fetch-deps
+    # Runs `just auryn-mvn` (named in .auryn/tests.toml) with JaCoCo's and Auryn's agents in the test
+    # JVMs; the *IT tests start FalkorDB through Testcontainers, as in `just verify`.
+    - name: Record each test's coverage (Auryn)
+      uses: FalkorDB/auryn-test-impact@51dce304eaba87f83998f0ea38148ddb28b7cff6 # v1.6.5
+      with:
+        languages: java   # the same plugin set as auryn-select: the graph's cache key includes it
+
+  auryn-select:
+
+    if: github.event_name == 'pull_request'
+
+    runs-on: ubuntu-latest
+
+    # Auryn only parses the pull request's code (it runs none of it), so this job alone holds
+    # `pull-requests: write` for its one summary comment.
+    permissions:
+      contents: read
+      actions: write
+      pull-requests: write
+
+    outputs:
+      tests: ${{ steps.list.outputs.tests }}
+      # no output (Auryn failed): run everything
+      run-all: ${{ steps.auryn.outcome == 'success' && steps.auryn.outputs.run-all || 'true' }}
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        persist-credentials: false
+    - name: Select the affected tests (Auryn)
+      id: auryn
+      uses: FalkorDB/auryn-test-impact@51dce304eaba87f83998f0ea38148ddb28b7cff6 # v1.6.5
+      continue-on-error: true   # if it fails, every test runs
+      with:
+        languages: java
+    # The ids travel as a JSON list (job outputs are strings); the test jobs write them back to a file.
+    - name: Pass the selection on
+      id: list
+      env:
+        TESTS_FILE: ${{ steps.auryn.outputs.tests-file }}
+      run: echo "tests=$(jq -Rsc 'split("\n") | map(select(length > 0))' < "${TESTS_FILE:-/dev/null}")" >> "$GITHUB_OUTPUT"
+
+  build:
+
+    needs: auryn-select
+    # auryn-select is skipped on pushes and may fail: this job runs regardless
+    if: ${{ !cancelled() }}
+
+    runs-on: ubuntu-latest
+
+    env:
+      AURYN_SELECTED: ${{ github.event_name == 'pull_request' && needs.auryn-select.result == 'success' && needs.auryn-select.outputs.run-all == 'false' }}
+      AURYN_TESTS: ${{ needs.auryn-select.outputs.tests }}
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -57,9 +139,17 @@ jobs:
     - name: Warm Maven cache (via just)
       run: just fetch-deps
     - name: Build & test (via just)
-      run: just verify
+      run: |
+        if [ "$AURYN_SELECTED" = true ]; then
+          jq -r '.[]' <<< "${AURYN_TESTS:-[]}" > "$RUNNER_TEMP/auryn-tests.txt"
+          just verify-tests "$RUNNER_TEMP/auryn-tests.txt"
+        else
+          just verify
+        fi
 
+    # Only a whole-suite run: the coverage of a selection would read as a drop.
     - name: Upload coverage reports to Codecov
+      if: env.AURYN_SELECTED != 'true'
       uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
@@ -80,6 +170,9 @@ jobs:
 
     name: verify (${{ matrix.line }}, ${{ matrix.protocol }})
 
+    needs: auryn-select
+    if: ${{ !cancelled() }}
+
     runs-on: ubuntu-latest
 
     strategy:
@@ -96,6 +189,8 @@ jobs:
       FALKORDB_LINE: ${{ matrix.line }}
       FALKORDB_PROTOCOL: ${{ matrix.protocol }}
       DISPATCH_TAG: ${{ github.event.inputs.falkordb_image_tag }}
+      AURYN_SELECTED: ${{ github.event_name == 'pull_request' && needs.auryn-select.result == 'success' && needs.auryn-select.outputs.run-all == 'false' }}
+      AURYN_TESTS: ${{ needs.auryn-select.outputs.tests }}
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -137,8 +232,15 @@ jobs:
     # transient Maven Central error fails here (cheap, retryable) rather than midway through the build.
     - name: Warm Maven cache (via just)
       run: just fetch-deps
+    # On a pull request, the tests auryn-select picked (see `build`); otherwise the whole suite.
     - name: Build & test (via just)
-      run: just verify
+      run: |
+        if [ "$AURYN_SELECTED" = true ]; then
+          jq -r '.[]' <<< "${AURYN_TESTS:-[]}" > "$RUNNER_TEMP/auryn-tests.txt"
+          just verify-tests "$RUNNER_TEMP/auryn-tests.txt"
+        else
+          just verify
+        fi
 
   format:
 

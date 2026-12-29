@@ -112,6 +112,26 @@ test:
 verify:
     ./mvnw -B -Dgpg.skip=true verify
 
+# `verify`, but running only the tests listed in `tests_file` (one Auryn test id per line, e.g.
+# `src/test/java/com/falkordb/GraphAPIIT.java::GraphAPIIT::testCreate`): the CI `build` and
+# `verify-servers` jobs on a pull request, with the tests FalkorDB/auryn-test-impact selected. The
+# build and every non-test check still run; an id it can't map runs the whole suite instead.
+verify-tests tests_file:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    code=0; out=$(python3 scripts/auryn_tests.py {{ quote(tests_file) }}) || code=$?
+    if [ "$code" = 3 ]; then exec just verify; elif [ "$code" != 0 ]; then exit "$code"; fi
+    mapfile -t args <<< "$out"
+    echo "Running the selected tests: ${args[*]}"
+    ./mvnw -B -Dgpg.skip=true "${args[@]}" verify
+
+# The Maven command FalkorDB/auryn-test-impact records each test's coverage with (named in
+# .auryn/tests.toml; the `auryn-record` CI job): Auryn appends `-B test ...` and adds its agents to
+# the test JVMs. The `auryn-record` profile makes that `test` run the *IT suite too.
+[positional-arguments]
+auryn-mvn *args:
+    ./mvnw -Dgpg.skip=true -Pauryn-record "$@"
+
 # Lines: `min` (prints nothing: the suite's pinned minimum version), `4` / `6.0` / `6` (the newest
 # release of that line, from Docker Hub, with a pinned fallback when it can't be reached), `edge` or
 # `latest`. The CI server matrix resolves its legs with this, e.g.
@@ -120,7 +140,8 @@ verify:
 falkordb-image line:
     @python3 scripts/falkordb_image.py {{ quote(line) }}
 
-# Unit tests of the image resolver behind `just falkordb-image` (no network, no server).
+# Unit tests of the scripts/ helpers: the image resolver behind `just falkordb-image` and the Auryn
+# test-id mapping behind `just verify-tests` (no network, no server).
 falkordb-image-test:
     python3 -m unittest discover -s scripts -v
 

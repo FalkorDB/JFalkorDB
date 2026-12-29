@@ -59,6 +59,7 @@ just verify         # same build + tests; auto-starts FalkorDB via Testcontainer
 FALKORDB_PROTOCOL=resp3 just verify          # the same suite over RESP3
 FALKORDB_IMAGE=$(just falkordb-image 4) just verify   # against the newest FalkorDB 4.x release
 just verify-matrix  # every server line x protocol CI runs (slow)
+just verify-tests ids.txt  # verify, running only the tests listed (Auryn test ids; what PR CI runs)
 just build          # compile + package, no tests
 just test           # fast unit tests only (no server); system tests are *IT, run by just verify
 just fmt            # apply palantir-java-format
@@ -77,6 +78,10 @@ just bench          # client load-sweep benchmark (client latency vs throughput;
 ## Before opening a PR
 
 - Run `just verify-local` and keep documentation in sync with your change.
+- PR CI runs only the tests your change can reach: [Auryn test impact](https://github.com/FalkorDB/auryn-test-impact)
+  picks them from the coverage each test recorded on `master`, and comments the count on the PR. When
+  in doubt it runs the whole suite, and every push to `master` runs it all, so run `just verify-local`
+  yourself rather than relying on the selection.
 - If your change touches how the client talks to the server (commands, replies, connections), run
   `just verify-matrix`: CI runs the suite on the newest 4.x, 6.0.x and 6.x releases, each over RESP2
   and RESP3, and a reply can differ between them.
